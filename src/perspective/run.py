@@ -17,7 +17,7 @@ import cv2
 import numpy as np
 from PIL import Image, ImageOps
 
-from eval.dataset import page_label, read_rows
+from eval.dataset import image_path, page_label, read_rows
 from eval.groundtruth import pdf_ground_truth
 from eval.metrics import score
 from eval.normalize import normalize
@@ -44,7 +44,7 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
 
     _, rows = read_rows(args.csv)
-    rows = [r for r in rows if r["condition"] in CONDITIONS and (args.images / r["filename"]).is_file()]
+    rows = [r for r in rows if r["condition"] in CONDITIONS and image_path(args.images, r["filename"]).is_file()]
     if not rows:
         print(f"ERROR: no clean/persp images from {args.csv} found in {args.images}")
         return 1
@@ -59,7 +59,7 @@ def main(argv: list[str] | None = None) -> int:
             gts[label] = normalize(pdf_ground_truth(args.pdfs / r["pdf_file"], int(r["pdf_page"])))
         gt = gts[label]
 
-        img = load_upright(args.images / r["filename"])
+        img = load_upright(image_path(args.images, r["filename"]))
         stem = Path(r["filename"]).stem
         before_png = args.out / "rectified" / f"{stem}_input.png"
         cv2.imwrite(str(before_png), img)

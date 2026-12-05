@@ -12,7 +12,7 @@ from pathlib import Path
 
 from PIL import Image, ImageOps
 
-from .dataset import page_label, read_rows
+from .dataset import image_path, page_label, read_rows
 from .groundtruth import pdf_ground_truth
 from .metrics import score
 from .normalize import NORMALIZE_VERSION, normalize
@@ -109,7 +109,7 @@ def run_baseline(csv_path: Path, images_dir: Path, pdf_dir: Path, out_dir: Path,
     _, rows = read_rows(csv_path)
     if not rows:
         raise ReportError(f"{csv_path} has no rows")
-    missing = [r["filename"] for r in rows if not (images_dir / r["filename"]).is_file()]
+    missing = [r["filename"] for r in rows if not image_path(images_dir, r["filename"]).is_file()]
     if missing:
         raise ReportError(f"image file(s) missing from {images_dir}: {', '.join(missing)}")
     gts = _page_ground_truths(rows, pdf_dir)
@@ -137,13 +137,13 @@ def run_baseline(csv_path: Path, images_dir: Path, pdf_dir: Path, out_dir: Path,
         for r in rows:
             name = r["filename"]
             gt = gts[page_label(r["page_id"])]
-            sha, gt_sha = _sha256((images_dir / name).read_bytes()), _sha256(gt.encode("utf-8"))
+            sha, gt_sha = _sha256(image_path(images_dir, name).read_bytes()), _sha256(gt.encode("utf-8"))
             entry = stored.get(name)
             if entry and entry["sha256"] == sha and entry["gt_sha256"] == gt_sha:
                 n_cached += 1
             else:
                 entry = {"sha256": sha, "gt_sha256": gt_sha,
-                         **score(gt, normalize(_ocr_upright(images_dir / name))).to_dict()}
+                         **score(gt, normalize(_ocr_upright(image_path(images_dir, name)))).to_dict()}
                 n_ocr += 1
             fresh[name] = entry
     finally:  # keep finished work if OCR dies halfway

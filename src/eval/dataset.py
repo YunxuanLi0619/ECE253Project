@@ -47,6 +47,18 @@ def read_rows(csv_path: Path) -> tuple[list[str], list[dict]]:
         return list(reader.fieldnames or []), list(reader)
 
 
+def image_path(images_dir: Path, filename: str) -> Path:
+    """Where an image lives: images_dir/<condition>/<filename> (the dataset's per-condition
+    folders) if that file exists, otherwise images_dir/<filename> (a flat folder)."""
+    filename = filename.strip()
+    m = FILENAME_RE.match(filename)
+    if m:
+        nested = Path(images_dir) / m.group(2) / filename
+        if nested.is_file():
+            return nested
+    return Path(images_dir) / filename
+
+
 def page_label(page_id: str) -> str | None:
     m = PAGE_ID_RE.match(page_id.strip())
     return f"p{int(m.group(1)):02d}" if m else None
@@ -62,6 +74,8 @@ def validate_dataset(csv_path: Path, images_dir: Path, pdf_dir: Path,
         return rep
 
     on_disk = {p.name for p in images_dir.iterdir() if p.is_file() and not p.name.startswith(".")}
+    on_disk |= {p.name for c in CONDITIONS if (images_dir / c).is_dir()
+                for p in (images_dir / c).iterdir() if p.is_file() and not p.name.startswith(".")}
     seen: dict[str, int] = {}
     pages: dict[str, list[dict]] = defaultdict(list)
 
