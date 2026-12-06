@@ -56,6 +56,18 @@ def image_paths(images_dir: Path) -> dict[str, Path]:
     return found
 
 
+def image_path(images_dir: Path, filename: str) -> Path:
+    """Where one image lives: images_dir/<condition>/<filename> if that file exists, else
+    images_dir/<filename>. Used by the shadow and perspective scripts (branches shadow, perspective)."""
+    filename = filename.strip()
+    m = FILENAME_RE.match(filename)
+    if m:
+        nested = Path(images_dir) / m.group(2) / filename
+        if nested.is_file():
+            return nested
+    return Path(images_dir) / filename
+
+
 def page_label(page_id: str) -> str | None:
     m = PAGE_ID_RE.match(page_id.strip())
     return f"p{int(m.group(1)):02d}" if m else None

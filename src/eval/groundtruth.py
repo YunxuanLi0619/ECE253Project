@@ -27,6 +27,10 @@ def pdf_ground_truth(pdf: str, page: int | None = None, columns: int = 1) -> str
     columns=2 (needs `page`) reads a two-column page in reading order: blocks that cross the page
     centre above the columns (title, authors), then the left column top to bottom, then the right
     column, then centre-crossing blocks below (page number)."""
+    if page is not None and columns == 1:  # reviewed text next to the PDF (shadow/perspective scripts)
+        override = Path(pdf).with_suffix(".gt") / f"{page}.txt"
+        if override.is_file():
+            return override.read_text(encoding="utf-8")
     cmd = ["pdftotext"]
     if page is not None:
         cmd += ["-f", str(page), "-l", str(page)]
