@@ -1,0 +1,104 @@
+\documentclass[10pt]{article}
+\usepackage{spconf,amsmath,amssymb,graphicx}
+\usepackage[T1]{fontenc}
+
+% Replace TBD names after confirming the registered team roster.
+\newcommand{\TeamNames}{Yunxuan Li, Member 2 (TBD), and Member 3 (TBD)}
+\newcommand{\TeamRoles}{Provisional: Li--blur/OCR; Member 2--shadow/data; Member 3--perspective/combination}
+
+\title{OCR-Oriented Restoration of Phone-Captured Documents Under Blur, Shadow, and Perspective Distortion}
+\name{\TeamNames}
+\address{ECE 253 Project Proposal \\ \TeamRoles}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Phone photographs make document capture convenient, but motion blur, uneven illumination, and perspective distortion can erase strokes, suppress local contrast, and disrupt reading order. We propose a controlled study of how these defects affect optical character recognition (OCR), and whether conventional image processing can recover accuracy. For each defect, we will compare two classical methods, adapt one to our own captures, and measure character and word error against unprocessed images. The planned dataset comprises 36 printed English pages photographed under five capture conditions, supplemented by authorized public data and synthetic images with known parameters. A fixed Tesseract protocol will make the comparisons reproducible. Finally, real and synthetic images containing all three defects will test six preprocessing orders. The primary outcome is OCR error reduction; image similarity is evaluated only where pixel-aligned synthetic ground truth exists.
+\end{abstract}
+\begin{keywords}
+document image restoration, optical character recognition, motion deblurring, shadow removal, perspective rectification
+\end{keywords}
+
+\section{Project Objective}
+We ask four questions: (1) how much does each capture defect increase OCR error relative to a clean phone capture of the same page; (2) which of two classical restorers works better for each defect; (3) whether a capture-aware modification improves on its unmodified counterpart; and (4) which processing order best handles their combination. Our scope is flat, printed English pages, where the source PDF supplies reference text. The deliverables are a self-collected image set, three paired method comparisons, an ablation of the proposed modifications, and a reproducible OCR evaluation. No improvement is assumed in advance; failure cases are part of the result.
+
+\section{Introduction}
+Phone capture is a practical substitute for a scanner in education, accessibility, and record keeping. Yet OCR is downstream of the optics and geometry: a camera moving during exposure averages adjacent strokes; a cast shadow compresses foreground--background contrast; and an oblique view changes character scale and can confuse page segmentation. Errors in the transcribed text can then propagate into search, accessibility software, and automated document workflows. These defects can coexist, so independent restoration scores alone do not establish whether a full pipeline helps.
+
+We model blur as $g=h*f+n$, with point-spread function (PSF) $h$; shadow as $I(x,y)=L(x,y)R(x,y)$, with illumination $L$ and reflectance $R$; and a flat page's perspective as $\mathbf{x}'\sim H\mathbf{x}$, with homography $H$. The project tests whether approximately reversing these effects improves a fixed OCR system. Figure~\ref{fig:pipeline} shows the comparison protocol.
+
+The three models explain different OCR failures. Blur merges neighboring strokes even when page boundaries are visible; shadow changes local contrast without necessarily changing letter shape; perspective creates a scale gradient and altered layout. A useful restoration therefore has to preserve narrow strokes, avoid inventing characters, and be judged by recognition rather than by visual appeal alone. A method can make a page look cleaner while increasing OCR error through oversharpening or aggressive binarization.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=.88\textwidth]{pic1.jpeg}
+\caption{Evaluation pipeline for clean, isolated-defect, and combined captures. All processing branches use the same fixed OCR and paired per-page CER/WER evaluation.}
+\label{fig:pipeline}
+\end{figure*}
+
+\section{Literature Review}
+\subsection{Motion blur}
+Classical inverse filtering is unstable near zeros of the blur transfer function. Wiener deconvolution limits this amplification by weighting the inverse with a noise-to-signal term. Richardson--Lucy (RL) restoration instead iteratively fits an image under a blur model, with iteration count acting as practical regularization \cite{richardson,lucy}. Both depend on a PSF estimate and may produce ringing or amplified noise. Learned restorers such as NAFNet can model more complex blur \cite{nafnet}, but their performance on phone-captured text depends on the training domain and is outside our primary comparison. We select Wiener and RL because they expose a clear tradeoff between frequency-domain regularization and iterative sharpening.
+
+\subsection{Shadow}
+Global thresholding fails when the same page has several illumination levels. Classical approaches include local binarization, homomorphic high-pass filtering in the log domain, and Retinex-style illumination estimation. Sauvola's method uses local mean and variance to retain text under uneven backgrounds \cite{sauvola}. Deep document-specific systems such as BEDSR-Net estimate background and shadow information jointly \cite{bedsr}; newer color-aware models explicitly address colored paper or printing \cite{zhang}. For a transparent classical comparison, we select background-illumination division followed by Sauvola binarization versus homomorphic filtering. The former estimates illumination spatially; the latter suppresses low spatial frequencies after the logarithm.
+
+\subsection{Perspective}
+For a flat sheet, four corners determine a projective mapping. Contour-based corner detection and Hough-line border fitting are complementary classical routes: contours work when the full page boundary is visible, while line intersections can remain useful with partial borders. A homography cannot undo curved paper. Learned document unwarping instead predicts local deformation; piece-wise models report gains on both image and OCR metrics \cite{das}. We compare contour corners plus homography with Hough border lines plus robust intersection fitting, and report corner-detection failure separately from OCR. The public SmartDoc literature documents both single and multiple capture distortions \cite{nayef,burie}.
+
+\section{Artifacts and Data Collection}
+The planned self-collected set has 36 printed pages: 12 paper pages, 10 book pages, 8 tables, and 6 receipts. All source PDFs must contain selectable text so $\texttt{pdftotext}$ can supply reference transcriptions. Each page has one flat, evenly lit clean capture; three blur captures with varied motion direction; three shadow captures with hard and soft edges; three perspective captures near $15^\circ$, $30^\circ$, and $45^\circ$; and two combined captures. This is 12 shots per page, or 432 planned photographs. Two phones alternate pages; filenames and metadata record device, lighting, angle, blur direction, shadow type, and capture condition. The page, rather than the image, is the split unit: 12 pages for parameter tuning and 24 untouched pages for testing.
+
+The capture plan begins with a four-page pilot (one page of each type) to verify that each isolated defect produces a measurable OCR gap; weak conditions will be reshot. Synthetic counterparts generated from source pages provide known blur kernels and aligned clean targets. Authorized SmartDoc data will supplement OCR or corner evaluation; access and reuse terms will be checked before use. In particular, SmartDoc-QA's original license requires requesting access from its authors \cite{nayef}. Public-data results will be tabulated separately because transcription sources differ. We will not claim a real-shot PSNR/SSIM score: independent phone exposures are not pixel-aligned.
+
+Before testing any restoration, we will audit every PDF text layer, verify that images can be associated with the correct page, and inspect the metadata for missing shots. The baseline must show that blur, shadow, and perspective are meaningfully harder than the clean condition; otherwise the capture protocol cannot support a credible improvement claim. Paper-level splitting prevents near-duplicate text from leaking between tuning and test. Public images are supplementary evidence for generalization, not substitutes for the required self-captured data.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=.88\textwidth]{pic2.jpeg}
+\caption{Combined-defect experiment on synthetic and real captures. Six restoration orders and the unprocessed baseline (P0) are evaluated with fixed OCR.}
+\label{fig:combo}
+\end{figure*}
+
+\section{Proposed Approach}
+\subsection{Single-defect methods and adaptations}
+For blur, the primary method estimates a linear-motion PSF and applies the Wiener filter
+\begin{equation}
+\hat F(u,v)=\frac{H^*(u,v)}{|H(u,v)|^2+K}\,G(u,v),
+\end{equation}
+where $K$ controls noise amplification. RL with the same estimated PSF is the comparator. A known-PSF synthetic test first checks the implementation; real-image PSF estimation follows. The adapted Wiener variant will choose $K$ and plausible kernel length from estimated noise and text-stroke width instead of one fixed setting.
+
+For shadow, the primary method estimates a smooth illumination field by a large morphological closing or median filter, divides the grayscale image by that field, and applies Sauvola thresholding. Homomorphic filtering is the comparator. The adapted version will scale the background-estimation kernel and threshold window to observed text-line height; we will also compare grayscale and binary outputs because Tesseract has its own thresholding. For perspective, the primary route detects page contours, approximates four corners, and applies a bilinear-sampled homography. The comparator fits Hough border lines and finds their intersections robustly. The adaptation falls back to line intersections when contour corners are missing or occluded. Parameters for each approach are selected only on tuning pages.
+
+\subsection{Combined defects and evaluation}
+We will test all six orders of deblur (B), deshadow (S), and rectify (P), plus P0 (no processing). The hypothesis is B$\rightarrow$P$\rightarrow$S: deblurring first avoids changing the PSF through warping. Figure~\ref{fig:combo} specifies the synthetic forward model. We will compare this hypothesis with every order on the real combined set, since a model-based inverse order may lose to another order when PSF estimates or page boundaries are imperfect.
+
+The fixed recognizer is Tesseract 5.x with English, PSM 3, and OEM 1 \cite{smith}. Character error rate is $\mathrm{CER}=(S+D+I)/N$, with substitutions, deletions, insertions, and reference characters; WER uses words. Both OCR output and reference text receive identical Unicode NFKC and whitespace normalization, retaining punctuation and case. We report per-page paired differences, macro-averaged CER/WER by condition and document type, medians, and page-level uncertainty where sample size permits. The experiment matrix for every defect is P0 versus classical A, classical B, and adapted A; synthetic images also allow PSNR/SSIM. Perspective has a separate corner-success measure. Results on public data remain separate from the self-collected test set.
+
+The key comparisons are paired within each page and capture condition: each image receives every applicable method, and its OCR error is subtracted from that image's P0 error. We will aggregate repeated shots within a page before averaging across pages, so a document with several similar photographs cannot dominate the result. Parameter sweeps on tuning pages will cover Wiener $K$ and PSF length, shadow-estimation kernel size, threshold window, and border-detection thresholds. The chosen settings will then be frozen for test evaluation. We will report both successful and failed cases, including whether a method improves only severe defects or harms clean captures.
+
+\section{Discussion and Work Plan}
+\subsection{Current progress and next steps}
+The repository contains the capture manifest template, page-level split, fixed OCR/CER/WER baseline pipeline, public-data report format, and automated tests. Only smoke data exist so far; the pilot, 36-page capture, baseline measurements, and restoration methods remain planned work. We therefore report no gains. The next steps are to select and print pages, photograph a four-page pilot, run the baseline, implement the three primary methods, and then compare their alternatives and adaptations. The pilot must show each isolated defect raises mean CER by at least five percentage points over clean captures, with at least two thirds of its shots worse than their own clean-page baseline; weak conditions will be reshot. The final 36-page plan contains 432 images, of which 24 pages are reserved for testing. The proposal is due November 3 at 11:59 p.m.
+
+\subsection{Risks and interpretation}
+Blur PSF estimation can fail, so known-PSF synthetic experiments will separate filter error from estimation error; conservative Wiener regularization will limit ringing. Shadow normalization can erase faint strokes, so background-kernel and threshold-window sweeps will be evaluated by OCR. Missing or occluded page corners can break rectification; we will report corner success and use a declared Hough-line fallback. Poor clean OCR on receipts and reading-order errors on two-column pages will be analyzed separately. Parameter settings and OCR configuration will be frozen before test evaluation. Uncertainty estimates will resample pages rather than correlated photographs; PSNR/SSIM will be reported only for aligned synthetic images. If public-data authorization is delayed, self-collected and synthetic data remain the core experiment.
+
+The combined study will compare all six orders with P0 on identical real and synthetic inputs. Rectification may change the blur kernel, while deshadowing or deblurring may alter border evidence. We will inspect such interactions by page and document type, including cases where processing increases CER, rather than claiming one order is universally best.
+
+\subsection{Provisional team responsibilities}
+Li leads blur restoration and OCR integration; Member 2 leads shadow removal and capture data; Member 3 leads perspective rectification and the combined-order experiment. Each member investigates a distinct artifact, and all review the comparison and report. Names and effort shares will be updated when the roster is confirmed.
+
+\begin{thebibliography}{10}
+\bibitem{richardson} W. H. Richardson, ``Bayesian-based iterative method of image restoration,'' \emph{J. Opt. Soc. Am.}, vol. 62, no. 1, pp. 55--59, 1972.
+\bibitem{lucy} L. B. Lucy, ``An iterative technique for the rectification of observed distributions,'' \emph{Astron. J.}, vol. 79, pp. 745--754, 1974.
+\bibitem{nafnet} L. Chen \emph{et al.}, ``Simple baselines for image restoration,'' in \emph{Proc. ECCV}, 2022, pp. 17--33.
+\bibitem{sauvola} J. Sauvola and M. Pietik\"ainen, ``Adaptive document image binarization,'' \emph{Pattern Recognition}, vol. 33, no. 2, pp. 225--236, 2000.
+\bibitem{bedsr} Y.-H. Lin, W.-C. Chen, and Y.-Y. Chuang, ``BEDSR-Net: A deep shadow removal network from a single document image,'' in \emph{Proc. CVPR}, 2020, pp. 12905--12914.
+\bibitem{zhang} L. Zhang \emph{et al.}, ``Document image shadow removal guided by color-aware background,'' in \emph{Proc. CVPR}, 2023, pp. 1818--1827.
+\bibitem{das} S. Das \emph{et al.}, ``End-to-end piece-wise unwarping of document images,'' in \emph{Proc. ICCV}, 2021, pp. 4268--4277.
+\bibitem{nayef} N. Nayef \emph{et al.}, ``SmartDoc-QA: A dataset for quality assessment of smartphone captured document images---single and multiple distortions,'' in \emph{Proc. CBDAR}, 2015.
+\bibitem{burie} J.-C. Burie \emph{et al.}, ``ICDAR2015 competition on smartphone document capture and OCR (SmartDoc),'' in \emph{Proc. ICDAR}, 2015, pp. 1161--1165.
+\bibitem{smith} R. Smith, ``An overview of the Tesseract OCR engine,'' in \emph{Proc. ICDAR}, 2007, pp. 629--633.
+\end{thebibliography}
+\end{document}

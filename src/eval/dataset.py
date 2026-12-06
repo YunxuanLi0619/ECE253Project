@@ -47,6 +47,15 @@ def read_rows(csv_path: Path) -> tuple[list[str], list[dict]]:
         return list(reader.fieldnames or []), list(reader)
 
 
+def image_paths(images_dir: Path) -> dict[str, Path]:
+    """File name -> path for every image under images_dir, subfolders included (e.g. one per condition)."""
+    found: dict[str, Path] = {}
+    for path in sorted(Path(images_dir).rglob("*")):
+        if path.is_file() and not path.name.startswith("."):
+            found.setdefault(path.name, path)
+    return found
+
+
 def page_label(page_id: str) -> str | None:
     m = PAGE_ID_RE.match(page_id.strip())
     return f"p{int(m.group(1)):02d}" if m else None
@@ -61,7 +70,7 @@ def validate_dataset(csv_path: Path, images_dir: Path, pdf_dir: Path,
         rep.errors.append(f"CSV is missing required column(s): {', '.join(missing)}")
         return rep
 
-    on_disk = {p.name for p in images_dir.iterdir() if p.is_file() and not p.name.startswith(".")}
+    on_disk = set(image_paths(images_dir))
     seen: dict[str, int] = {}
     pages: dict[str, list[dict]] = defaultdict(list)
 

@@ -1,0 +1,32 @@
+\section{Data and Evaluation Protocol}
+\textbf{Self-collected set.} 18 printed English pages from one PDF with a text layer: 6 paper pages (3
+two-column), 5 book pages, 4 tables and 3 receipts. Each page was photographed 12 times with an
+iPhone at night under a desk lamp: 1 clean, 3 motion blur (three severities, manual shutter), 3 shadow
+(hand or object, hard and soft), 3 perspective (about $15^\circ$, $30^\circ$, $45^\circ$) and 2 combo
+(tilt, shadow and shake at once), 216 photographs in total (3024$\times$4032 to 4284$\times$5712).
+Images are used as captured; only the EXIF orientation is applied. The page is the split unit:
+6 tuning pages (p01, p07, p13, p18, p23, p31; one pilot page per type) and 12 test pages; every parameter
+in this report was chosen on tuning pages and frozen before the test pages were scored.
+This is smaller than planned (36 pages, two phones); Section~\ref{sec:limits} discusses the consequences.
+
+\textbf{Synthetic set.} The same 18 pages rendered from the PDF at 300\,dpi (the \emph{digital
+originals}) and degraded in imaging order with known parameters: shadow $I=R\cdot L$ with
+$L=1-(1-a)S$, $a\in[0.35,0.55]$, $S$ a half-plane with a Gaussian edge of $\sigma=4$\,px (hard) or
+60\,px (soft) times a 15\% side-light gradient; perspective by a known homography (top edge shortened
+to 0.85/0.7/0.55 of the bottom, $\pm5^\circ$ rotation) onto a dark textured background; motion blur by
+a linear PSF ($L=9,13,15$\,px, random angle) and Gaussian noise $\sigma=2$. Per page: 2 shadow, 3
+perspective, 2 blur and 2 combo images (seed 253). Known parameters allow PSNR/SSIM against the
+digital original and \emph{oracle} steps (true PSF, true homography, true illumination).
+
+\textbf{Public data.} The planned SmartDoc-QA supplement requires an access request to its authors and
+was not obtained in time; following the plan's fallback, self-collected plus synthetic data replace it.
+
+\textbf{OCR and metrics.} Tesseract 5.5.3, English, PSM 3, OEM 1, fixed for the whole project.
+Reference text is \texttt{pdftotext} output; two two-column pages (p07, p09) whose \texttt{pdftotext}
+order interleaves the columns use a reviewed reading-order file built from the same text blocks.
+Reference and OCR output are NFKC- and whitespace-normalized; CER $=(S+D+I)/N$ and WER are computed
+with \texttt{jiwer}. Repeated shots of a page are correlated, so tables average shots within a page
+first and then pages (macro mean), and the 95\% interval of a method's change against no processing
+resamples pages (paired bootstrap). Tables and receipts are reported separately: even their clean
+photographs have 49\% and 21\% CER because Tesseract's layout analysis reads table columns one after
+another and drops the price column of receipts, which is OCR behaviour, not image quality.

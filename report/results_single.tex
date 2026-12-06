@@ -1,0 +1,108 @@
+\section{Simulation and Comparison}\label{sec:results}
+\subsection{Baseline}
+Without preprocessing, the clean photographs of paper and book pages reach 1.3\% and 0.4\% CER. Each
+defect raises this clearly (Fig.~\ref{fig:baseline}): over the 11 paper and book pages, blur gives
+42.4\%, shadow 22.6\%, perspective 19.7\% and the three combined 60.3\% CER, and 32 or 33 of the 33
+shots per defect are worse than their page's clean shot. The pilot rule (at least 5 points and two
+thirds of the shots above clean) failed only for shadow on the pilot pages, because the pilot book page's
+shadow was light (median $+0.9$ points); the full set passes.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{fig/baseline.png}
+\caption{Baseline CER (mean over pages) by capture condition and document type, no preprocessing.}
+\label{fig:baseline}
+\end{figure}
+
+\subsection{Single defects}
+Table~\ref{tab:single} gives the test-split results with every parameter frozen from the tuning pages
+(Fig.~\ref{fig:sweeps}); Fig.~\ref{fig:qual} shows one test photograph per defect before and after.
+
+\begin{figure*}[t]
+\centering\includegraphics[width=\textwidth]{fig/sweeps.png}
+\caption{Parameter sweeps on the tuning pages (CER of the photos with the matching defect). Dashed lines
+mark the frozen values: Wiener $K=0.02$, Richardson--Lucy 40 iterations, adaptive $c=300$, closing kernel
+71\,px, Sauvola $k=0.2$, kernel $6\times$ text height, Hough vote threshold 80.}
+\label{fig:sweeps}
+\end{figure*}
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{fig/qualitative.png}
+\caption{One test photograph per defect, input (top) and output of the improved method (bottom),
+with the CER of each.}
+\label{fig:qual}
+\end{figure}
+
+\begin{table}[t]
+\caption{Single-defect results on the test pages: page-macro CER (\%) for paper+book (7 pages) with
+the change against no processing and its 95\% paired page-bootstrap interval, and for
+table+receipt (5 pages). Bold: improved versions.}
+\label{tab:single}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lccc}
+\hline
+Method & P+B & change [95\% CI] & T+R\\
+\hline
+\multicolumn{4}{l}{\emph{Perspective} (54 photos)}\\
+none & 22.5 & & 79.5\\
+contour + homography & 5.5 & $-17.0$ [$-18.9$, $-15.1$] & 48.2\\
+Hough + RANSAC & 7.3 & $-15.2$ [$-19.5$, $-8.7$] & 55.4\\
+\textbf{fused + border checks} & \textbf{5.2} & $-17.2$ [$-19.6$, $-15.1$] & \textbf{40.7}\\
+\hline
+\multicolumn{4}{l}{\emph{Shadow} (54 photos)}\\
+none & 24.7 & & 32.4\\
+bg.\ division + Sauvola & 1.4 & $-23.3$ [$-38.9$, $-5.8$] & 33.1\\
+bg.\ division, gray out & 1.1 & $-23.6$ [$-39.1$, $-6.4$] & 35.4\\
+homomorphic + Sauvola & 2.0 & $-22.7$ [$-37.5$, $-6.1$] & 26.8\\
+SSR + Sauvola & 1.6 & $-23.1$ [$-37.9$, $-6.6$] & 17.8\\
+MSR + Sauvola & 1.7 & $-23.0$ [$-37.7$, $-6.6$] & 19.4\\
+text-height kernel & 1.3 & $-23.4$ [$-38.5$, $-6.5$] & 23.1\\
+\textbf{page-only division (A+)} & \textbf{0.9} & $-23.8$ [$-38.7$, $-6.8$] & \textbf{12.7}\\
+\hline
+\multicolumn{4}{l}{\emph{Motion blur} (54 photos)}\\
+none & 43.2 & & 78.2\\
+Wiener, $K=0.02$ & 33.8 & $-9.4$ [$-17.3$, $+1.6$] & 78.6\\
+Richardson--Lucy, 40 it. & 34.5 & $-8.7$ [$-18.7$, $+4.4$] & 73.4\\
+\textbf{noise-adaptive $K$} & \textbf{32.7} & $-10.5$ [$-15.9$, $-4.2$] & 75.0\\
+\hline
+\end{tabular}
+\end{table}
+
+\textbf{Perspective.} Rectification is the most reliable step: all 7 paper/book test pages improve
+with every method, and CER falls from 22.5\% to about 5\% (WER 25.8\% $\to$ 8.6\%). The contour method
+found a quadrilateral on all 54 photos and Hough + RANSAC on 52, but Hough's errors are worse: a long
+cloth fold above the page becomes the top border and the warped page is compressed into the lower part
+of the output. The fused detector chose a contour candidate on 29 and a Hough candidate on 25 photos;
+it matches the better single method on text pages and is clearly better on tables and receipts
+(40.7\% vs.\ 48.2\%), where every wrongly placed border cuts off columns. Rectification also helps tables
+for a second reason: tilted rows are what makes Tesseract's layout analysis split a table into columns.
+
+\textbf{Shadow.} Every illumination estimate followed by division reduces paper/book CER from 24.7\% to
+1--2\%: a shadow only scales the reflectance, and the strokes survive. The page-only division (A+)
+is best, with 0.9\% (WER 26.5\% $\to$ 2.7\%). The interval is wide ($-39$ to $-7$) because two of the
+seven test pages are book pages whose shadow barely hurt in the first place. The methods separate on
+tables. A+ brings every one of the 9 table test photos to 0.4--5.7\% CER (mean 2.0\%, from 40.4\%).
+The primary method reaches 34.5\%, because 4 of the 9 photos stay at 60--80\%. On those photos
+(e.g.\ p24\_shadow\_2: primary 80\%, SSR 4\%, A+ 3\%) the binary outputs look alike and the OCR
+output contains every number, but Tesseract's layout analysis read the table column by column
+instead of row by row. These flips are not random. They depend on how the area outside the page is handled, since all of
+these variants use the same division: with no page handling it gives 77.7\% on tables, whitening
+the outside afterwards (primary) 34.5\%, and filling it with paper tone before the division and
+cutting off the edge line (A+) 2.0\%. A likely reason is that the closing, when it sees the dark
+desk, leaves a residue of the page edge and a band of wrong illumination along it, which the layout
+analysis can take as a column break. We did not test this directly. Our earlier reading, that
+table CER only measures random segmentation flips, was therefore wrong: the flips can be avoided. Receipts get \emph{worse} with every
+binarizing method (20.5\% $\to$ 28--35\% per photo): their thin monospaced strokes on a mildly shaded
+page break under Sauvola, while Tesseract's own global threshold coped. Gray output (no Sauvola) was
+as good as binary on text pages and worse on tables. The chain experiments below use the primary
+background division; A+ was adopted after them and was not run in the chain.
+
+\textbf{Motion blur.} Deblurring helps less and less reliably than the other two corrections:
+paper/book CER falls from 43.2\% to about 33\%, 6 of 7 pages improve, but only the noise-adaptive
+version has an interval that excludes zero. Book pages respond well (44.9\% $\to$ 21--23\%), paper
+pages less (40.4\% $\to$ 33--38\%): their real blur is a two-exposure ghost from a shaking hand rather
+than a straight line, and the cepstral estimate often sits at the lower end of its range (3--5\,px).
+Richardson--Lucy kept improving up to 40 iterations on the tuning pages and is on par with Wiener; it
+is the best method for tables and receipts. The test pages are more blurred than the tuning pages
+(P0 43\% vs.\ 41\%, but processed 33\% vs.\ 21\%), so the tuning numbers overstate what deblurring
+achieves.

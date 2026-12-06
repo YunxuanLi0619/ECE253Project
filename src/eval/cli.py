@@ -1,7 +1,7 @@
 """Dataset tool:
   python -m eval.cli validate --csv meta.csv --images IMG_DIR --pdfs PDF_DIR
   python -m eval.cli split --csv meta.csv
-  python -m eval.cli report --csv meta.csv --images IMG_DIR --pdfs PDF_DIR --out OUT_DIR
+  python -m eval.cli report --csv meta.csv --images IMG_DIR --pdfs PDF_DIR --out OUT_DIR [--gt GT_DIR]
   python -m eval.cli public --root PUBLIC_DIR --out OUT_DIR
   python -m eval.cli template --pages pages.csv --csv meta.csv --checklist shotlist.md"""
 import argparse
@@ -67,7 +67,7 @@ def _verdict_stdout(title: str, verdict: dict) -> None:
 
 def _report(args: argparse.Namespace) -> int:
     try:
-        base = run_baseline(args.csv, args.images, args.pdfs, args.out, args.precomputed)
+        base = run_baseline(args.csv, args.images, args.pdfs, args.out, args.precomputed, args.gt)
     except ReportError as e:
         print(f"ERROR: {e}")
         return 1
@@ -152,6 +152,9 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--out", type=Path, required=True, help="output directory (results, report, plot)")
     r.add_argument("--precomputed", type=Path,
                    help="JSON of filename -> {cer, wer}: use these numbers instead of running OCR")
+    r.add_argument("--gt", type=Path,
+                   help="directory of reviewed ground truth, <page label>.txt (e.g. p07.txt), used instead "
+                        "of pdftotext for those pages (ADR-0003)")
     r.set_defaults(run=_report)
     pb = sub.add_parser("public", help="public-dataset tables, one per reference source (ADR-0002)")
     pb.add_argument("--root", type=Path, required=True, help="directory holding smartdoc_qa/ and/or rdd/")

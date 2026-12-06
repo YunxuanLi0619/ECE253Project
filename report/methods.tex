@@ -1,0 +1,86 @@
+\section{Proposed Methods}
+Each defect follows one routine: write the degradation model, implement a primary classical method with
+its core written by us, add a second classical method as comparison, and make one change aimed at our
+own captures (the \emph{improved version}). All parameters were chosen on the six tuning pages only.
+
+\subsection{Perspective distortion}
+For a flat page the map from page to image is a homography $\mathbf{x}'\sim H\mathbf{x}$.
+\textbf{Primary (contour + homography).} On a copy with longer side 1000\,px, two binary masks are
+built: Otsu foreground (bright paper on a darker background) and dilated Canny edges. The convex hulls
+of the largest outer contours are approximated by polygons ($\epsilon=2,3,5\%$ of the perimeter); a
+4-gon with fewer than two corners on the image frame is a candidate and the largest wins. The corners
+are mapped to a rectangle sized by the quadrilateral's own edge lengths with bicubic resampling.
+\textbf{Comparison (Hough + RANSAC).} A $15\times15$ grayscale closing first erases dark text strokes,
+then Canny and the probabilistic Hough transform keep segments longer than 12\% of the image side.
+Segments are split into near-horizontal and near-vertical groups and merged into lines; each line is
+refitted by RANSAC on the edge pixels within 6\,px. Every pair of horizontal and pair of vertical lines
+among the six strongest forms a quadrilateral (corners are line intersections, so a hidden corner is
+still found), scored by the fraction of its perimeter lying on edges and by its area.
+\textbf{Improved (candidate fusion with border checks).} The two methods fail differently: a hard shadow
+splits the Otsu mask so the contour method keeps only the lit half, while a cloth fold above the page
+gives Hough a long straight line and the quadrilateral overshoots. Both mistakes are visible locally
+along the wrong side. At each of 120 points along a side we require border evidence (an edge, or the
+strip 6\,px inside at least 8 gray levels brighter than the strip outside) \emph{and} paper just
+inside (at least 35\% of the page's bright level). A side's support is the smaller of its overall
+fraction and twice the fraction in its worst sixth, because an overshoot is wrong only near one end.
+Among all contour and Hough candidates whose four sides reach 0.8, the largest wins; otherwise the best
+Hough quadrilateral, the contour result, and finally a projection-profile deskew are used.
+
+\subsection{Shadow}
+A shadow is the low-frequency illumination factor in $I(x,y)=L(x,y)R(x,y)$.
+\textbf{Primary (background division + Sauvola).} $L$ is estimated by a square grayscale closing that is
+wider than a stroke (default $\max(15,\,\text{short side}/60)$) followed by a median filter; the
+flat-lit page is $255\,I/\hat L$, binarized by Sauvola ($k=0.2$, window short side/80). Everything
+outside the detected page outline is set to white: dividing the dark cloth by its own estimate turns
+its texture into speckle that Tesseract reads as text (this alone moved books and tables from $>70\%$
+to their final CER in stage 2). The mask is used only when the region outside the
+detected outline is a real background (median at most 0.9 of the median inside): on a page that
+already fills the frame, e.g.\ after rectification, the detector otherwise latches onto a text
+block and the whitening deletes text. We found this failure in the order ablation and the synthetic
+set and re-ran every affected experiment.
+\textbf{Comparison (homomorphic filtering, single- and multi-scale Retinex).} All three estimate $L$ in
+the log domain: homomorphic filtering applies a Gaussian high-emphasis filter
+$\gamma_L\,\mathrm{LP}+\gamma_H(1-\mathrm{LP})$ with $\gamma_L=0.3$, $\gamma_H=1.2$; SSR subtracts
+$\log(G_\sigma*I)$; MSR averages SSR over three scales. Their outputs go through the same Sauvola step
+and page mask, so only the illumination estimate differs. Each is also tested without binarization,
+since Tesseract thresholds internally.
+\textbf{Improved (text-height-adaptive kernel).} The closing kernel and the Sauvola window are set from
+the measured character height (75th percentile of the heights of character-sized connected components
+of a locally thresholded copy), $6h$ and $2h$ ($6$ chosen from $1.5,3,6,10$ on the tuning pages), instead of from the image size.
+\textbf{Improved, adopted (page-only division, A+).} The background never enters the estimate. The
+page quadrilateral is found by the contour corner finder and pulled in by 1\% so that the dark line
+of the paper edge is cut off. Before the division, everything outside it is filled with the page's
+paper tone (90th percentile inside), so the closing sees no desk edge; after Sauvola, the outside is
+filled with the output's paper tone. The closing kernel is fixed at 101\,px with a 21\,px median, and
+the Sauvola window at 31\,px with $k=0.2$, all chosen on the tuning pages. Without a detected page the
+method runs on the whole image. Filling the outside \emph{before} the division, instead of whitening it
+afterwards as the primary method does, is what separates the two on tables (Section~\ref{sec:results}).
+
+\subsection{Motion blur}
+The model is $g=h*f+n$ with a linear motion PSF $h$ of length $L$ and angle $\theta$.
+\textbf{PSF estimate.} The real cepstrum of a Hann-windowed central $1024^2$ crop at full resolution
+shows a negative peak at distance $L$ along $\theta$ (the sinc zeros of the blur repeat every $1/L$);
+we take the deepest minimum in the annulus $3\le r\le40$\,px. Downscaling the photo first erased the
+5--15\,px blur of our captures; rasterizing a non-integer length without rounding made the kernel one
+or two pixels too long (blind synthetic CER 82\% before the fix, 0.1\% after).
+\textbf{Primary (Wiener).} $\hat F = H^*G/(|H|^2+K)$ implemented with FFTs on a reflect-padded image.
+\textbf{Comparison (Richardson--Lucy).} $f_{t+1}=f_t\cdot\big(\tilde h*\frac{g}{h*f_t}\big)$ with the
+same PSF; the iteration count is the regularizer.
+\textbf{Improved (noise-adaptive $K$).} The textbook Wiener regularizer is the noise-to-signal power
+ratio, so instead of one $K$ for all photos we set $K=c\,\hat\sigma_n^2/\hat\sigma_f^2$ (clipped to
+$[0.002,0.1]$), where $\hat\sigma_n$ is Immerk{\ae}r's noise estimate (the response to the
+$[1,-2,1]\otimes[1,-2,1]$ kernel, averaged over the flatter half of the pixels so text edges are not
+counted) and $\hat\sigma_f^2$ the image variance; $c=300$ was chosen on the tuning pages. The constant
+$c$ is far above 1 because in practice the ``noise'' Wiener must tolerate is dominated by PSF model
+error, which scales with the same quantities. Two other changes were tried and rejected on the tuning
+pages: a cepstrum averaged over a $3\times3$ grid of tiles (it lost the correct 10\,px estimate on
+book pages), and a confidence gate that leaves the image unchanged when the cepstral minimum is shallow.
+
+\subsection{Combined defects}
+With the three steps deblur (B), rectify (R) and deshadow (S), P0 is no processing and P1--P6 are the
+six orders (P1 B$\to$R$\to$S, P2 B$\to$S$\to$R, P3 R$\to$B$\to$S, P4 R$\to$S$\to$B, P5 S$\to$B$\to$R,
+P6 S$\to$R$\to$B). P1 is the order derived from the imaging model: illumination acts first, then the
+projection, then the camera shake, so restoration inverts them in reverse. Each step is a black box on
+the image it receives; no information (such as detected corners) is passed between steps. The method for each step is chosen
+once, on the tuning combo photographs with order P1, from the primary and improved methods
+(Section~\ref{sec:chain}); the six orders then use the same three steps.

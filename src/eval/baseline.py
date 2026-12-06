@@ -12,8 +12,8 @@ from pathlib import Path
 
 from PIL import Image, ImageOps
 
-from .dataset import page_label, read_rows
-from .groundtruth import pdf_ground_truth
+from .dataset import image_paths, page_label, read_rows
+from .groundtruth import override_path, pdf_ground_truth
 from .metrics import score
 from .normalize import NORMALIZE_VERSION, normalize
 from .ocr import OCR_CONFIG, ocr_image, tesseract_version
@@ -37,14 +37,22 @@ def _sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def _page_ground_truths(rows: list[dict], pdf_dir: Path) -> dict[str, str]:
-    """Normalized ground truth per page label, from each page's source PDF."""
+def _page_ground_truths(rows: list[dict], pdf_dir: Path, gt_dir: Path | None = None) -> dict[str, str]:
+    """Normalized ground truth per page label: a reviewed gt_dir/<label>.txt when present (ADR-0003),
+    otherwise the page's source PDF."""
     gts: dict[str, str] = {}
     for line, row in enumerate(rows, start=2):
         label = page_label(row["page_id"])
         if label is None:
             raise ReportError(f"CSV line {line} ({row['filename']}): bad page_id '{row['page_id']}'")
         if label in gts:
+            continue
+        reviewed = override_path(gt_dir, label)
+        if reviewed is not None:
+            text = normalize(reviewed.read_text(encoding="utf-8"))
+            if not text:
+                raise ReportError(f"page {label}: reviewed ground truth {reviewed} is empty")
+            gts[label] = text
             continue
         pdf, page = row["pdf_file"].strip(), row["pdf_page"].strip()
         if not pdf or not page.isdigit() or int(page) < 1:
@@ -102,20 +110,24 @@ def _save(path: Path, header: dict, images: dict[str, dict]) -> None:
 
 
 def run_baseline(csv_path: Path, images_dir: Path, pdf_dir: Path, out_dir: Path,
-                 precomputed: Path | None = None) -> Baseline:
+                 precomputed: Path | None = None, gt_dir: Path | None = None) -> Baseline:
     """Score every image of the CSV against its page's ground truth, reusing stored results.
 
     With `precomputed` (a JSON of filename -> {cer, wer}) no OCR runs and no result file is written."""
     _, rows = read_rows(csv_path)
     if not rows:
         raise ReportError(f"{csv_path} has no rows")
-    missing = [r["filename"] for r in rows if not (images_dir / r["filename"]).is_file()]
+    paths = image_paths(images_dir)
+    missing = [r["filename"] for r in rows if r["filename"] not in paths]
     if missing:
         raise ReportError(f"image file(s) missing from {images_dir}: {', '.join(missing)}")
-    gts = _page_ground_truths(rows, pdf_dir)
+    gts = _page_ground_truths(rows, pdf_dir, gt_dir)
+    reviewed = sorted(lbl for lbl in gts if override_path(gt_dir, lbl) is not None)
 
     if precomputed is not None:
         header = {"ocr": f"precomputed from {precomputed.name}", "normalize_version": NORMALIZE_VERSION}
+        if reviewed:
+            header["reviewed_gt_pages"] = reviewed
         given = _load_precomputed(precomputed, rows)
         stored = {}
         for r in rows:
@@ -129,6 +141,8 @@ def run_baseline(csv_path: Path, images_dir: Path, pdf_dir: Path, out_dir: Path,
     out_dir.mkdir(parents=True, exist_ok=True)
     header = {"tesseract": tesseract_version(), "ocr_config": OCR_CONFIG,
               "normalize_version": NORMALIZE_VERSION}
+    if reviewed:
+        header["reviewed_gt_pages"] = reviewed
     path = out_dir / RESULTS_FILE
     stored = _load_cache(path, header)
     fresh: dict[str, dict] = {}
@@ -137,13 +151,13 @@ def run_baseline(csv_path: Path, images_dir: Path, pdf_dir: Path, out_dir: Path,
         for r in rows:
             name = r["filename"]
             gt = gts[page_label(r["page_id"])]
-            sha, gt_sha = _sha256((images_dir / name).read_bytes()), _sha256(gt.encode("utf-8"))
+            sha, gt_sha = _sha256(paths[name].read_bytes()), _sha256(gt.encode("utf-8"))
             entry = stored.get(name)
             if entry and entry["sha256"] == sha and entry["gt_sha256"] == gt_sha:
                 n_cached += 1
             else:
                 entry = {"sha256": sha, "gt_sha256": gt_sha,
-                         **score(gt, normalize(_ocr_upright(images_dir / name))).to_dict()}
+                         **score(gt, normalize(_ocr_upright(paths[name]))).to_dict()}
                 n_ocr += 1
             fresh[name] = entry
     finally:  # keep finished work if OCR dies halfway

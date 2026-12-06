@@ -315,3 +315,23 @@ def test_few_judged_pages_get_a_sample_size_hint(cap, capsys):
     cap.add_page(3, "paper", {"clean": [0.02], "blur": [0.3] * 3, "shadow": [0.3] * 3, "persp": [0.3] * 3})
     run(cap)
     assert "Too few pages" not in (cap.out / "baseline_report.md").read_text(encoding="utf-8")
+
+
+def test_reviewed_ground_truth_replaces_pdf_text_and_is_recorded(cap, fake_tesseract, tmp_path):
+    cap.add_page(1, "paper", {"clean": [0.0]})
+    gt = tmp_path / "gt"
+    gt.mkdir()
+    (gt / "p01.txt").write_text("Motion blur, shadows and perspective\n", encoding="utf-8")
+    assert main(cap.argv("--gt", str(gt), precomputed=False)) == 0
+    stored = json.loads((cap.out / "p0_results.json").read_text(encoding="utf-8"))
+    assert stored["header"]["reviewed_gt_pages"] == ["p01"]
+    assert stored["images"]["p01_clean_1.jpg"]["cer"] == 0.0  # scored against the reviewed text
+
+
+def test_images_may_sit_in_per_condition_subfolders(cap, fake_tesseract):
+    cap.add_page(1, "paper", {"clean": [0.0], "blur": [0.0]})
+    cap.write()
+    (cap.images / "blur").mkdir()
+    (cap.images / "p01_blur_1.jpg").rename(cap.images / "blur" / "p01_blur_1.jpg")
+    assert main(cap.argv(precomputed=False)) == 0
+    assert sorted(fake_tesseract.calls()) == ["p01_blur_1.jpg", "p01_clean_1.jpg"]

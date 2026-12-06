@@ -1,0 +1,130 @@
+\subsection{All three defects: choosing the chain}\label{sec:chain}
+The best single-defect method is not automatically the best link in a chain. We ran P1
+(B$\to$R$\to$S) on the combo photographs for all twelve combinations of
+B $\in$ \{Wiener $K{=}0.02$, noise-adaptive $K$\}, R $\in$ \{contour, fused\} and
+S $\in$ \{background division, MSR, text-height kernel\}, and picked the chain on the tuning pages
+(Table~\ref{tab:chain}). The primary methods win: Wiener with fixed $K$, contour rectification and
+background division (tuning 13.1\%, test 14.4\%). Each ``improved'' choice costs CER in the chain:
+\begin{itemize}
+\item \emph{MSR} is 7--10 points worse than background division after deblurring, although the two
+were equal on shadow-only photographs; we did not isolate why.
+\item The \emph{fused rectifier} is about 4 points worse, entirely on the three beige-desk photographs
+with a hard shadow, where it fails (Section~\ref{sec:results}); the contour method happens to find
+those pages.
+\item The \emph{noise-adaptive} $K$ is worse on the tuning combos (19.9\% vs.\ 13.1\%) and equal on the
+test combos; its median $K$ (0.037) is close to the fixed 0.02, so this is a small-sample difference
+rather than a failure.
+\end{itemize}
+The improved single-defect methods are therefore reported as single-defect results; the order
+ablation uses the chain chosen on tuning combos.
+
+\begin{table}[t]
+\caption{P1 chain choice: page-macro CER (\%) of B$\to$R$\to$S on the combo photographs of paper and
+book pages (tuning: 4 pages, test: 7). Chosen on tuning (bold).}
+\label{tab:chain}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lllcc}
+\hline
+B & R & S & tuning & test\\
+\hline
+none & none & none & 54.7 & 63.4\\
+\textbf{Wiener} & \textbf{contour} & \textbf{bg.\ div.} & \textbf{13.1} & \textbf{14.4}\\
+Wiener & contour & text-height & 13.3 & 14.3\\
+Wiener & contour & MSR & 20.4 & 23.8\\
+Wiener & fused & bg.\ div. & 17.9 & 18.0\\
+Wiener & fused & MSR & 23.5 & 27.5\\
+adaptive & contour & bg.\ div. & 19.9 & 14.4\\
+adaptive & fused & MSR & 23.8 & 26.8\\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{All three defects: processing order}\label{sec:order}
+With the chosen chain, Fig.~\ref{fig:order} and Table~\ref{tab:order} compare the six orders.
+
+\begin{figure*}[t]
+\centering\includegraphics[width=\textwidth]{fig/order.png}
+\caption{Order ablation: mean CER of the six processing orders and no processing (P0) on the real
+combo photographs (left, middle) and the synthetic combo set (right; light gray: P1 with the true
+parameters for all steps, or for all steps but one). B = deblur, R = rectify, S = deshadow;
+orange = lowest CER.}
+\label{fig:order}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering\includegraphics[width=.92\textwidth]{fig/order_example.png}
+\caption{One real combo photograph (p15\_combo\_2) through P1, P2 and P4, with a zoomed crop below.
+P2 deshadows before rectifying: the background is whitened, no page border is left, and the page stays
+tilted. P4 deblurs a binary image: the PSF estimated from it is wrong and the deconvolution doubles
+every stroke.}
+\label{fig:orderex}
+\end{figure*}
+
+\begin{table}[t]
+\caption{Order ablation on the real combo photographs: page-macro CER (\%) over the 11 paper and book
+pages (22 photos) for the chosen chain, the chain of improved methods, and a control whose deshadow
+step outputs gray instead of binary. Last row: chosen chain on the 7 table and receipt pages.}
+\label{tab:order}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lccccccc}
+\hline
+Chain & P0 & P1 & P2 & P3 & P4 & P5 & P6\\
+\hline
+chosen (Wiener, contour, bg.\ div.) & 60.3 & \textbf{14.0} & 43.6 & 20.4 & 58.6 & 62.0 & 55.0\\
+improved (adapt., fused, MSR) & 60.3 & \textbf{25.8} & 45.3 & 28.3 & 98.0 & 97.3 & 95.8\\
+control: MSR gray output & 60.3 & 31.8 & 49.4 & 30.1 & \textbf{29.8} & 76.1 & 72.1\\
+\hline
+chosen, table+receipt & 78.5 & \textbf{53.8} & 57.9 & 65.1 & 61.0 & 57.8 & 57.8\\
+\hline
+\end{tabular}
+\end{table}
+
+\textbf{The imaging-model order wins.} P1 (B$\to$R$\to$S), the order derived from the imaging model,
+gives the lowest CER on paper/book pages: 60.3\% $\to$ 14.0\%, a change of $-46.3$ points
+[$-53.3$, $-39.5$] with all 11 pages improved (WER 69.3\% $\to$ 30.4\%); on the 7 test pages alone,
+63.4\% $\to$ 14.4\%. P3 (R$\to$B$\to$S) is second (20.4\%). P1$-$P3 is $-6.5$ points [$-13.5$, $-0.1$],
+9 of 11 pages better: deblurring before the warp is slightly better, which matches the model (the
+blur happens on the sensor, after the projection), but the margin is small because a homography
+rescales a 3--15\,px kernel only mildly; with the improved chain the difference was not resolved
+($-2.5$ [$-8.5$, $+2.1$]). P1 is also best on tables and receipts (78.5\% $\to$ 53.8\%).
+
+\textbf{Two rules explain the bad orders.}
+\begin{itemize}
+\item \emph{Deshadow (binarize) before deblur} (P4, P5, P6): P4$-$P1 is $+44.6$ points
+[$+30.6$, $+59.7$], worse on all 11 pages, and P4 is no better than doing nothing. The deshadowed
+image is binary. Its cepstrum is dominated by the hard 0/255 edges, so the PSF estimate changes (the
+angle differs by more than 20$^\circ$ from P1's estimate on 18 of 36 photos), and deconvolving hard
+edges with the wrong PSF doubles every stroke (Fig.~\ref{fig:orderex}). With the adaptive $K$ it is
+worse still (95--98\% CER): flat binary regions have no noise, $\hat\sigma_n$ drops to 0.05 and $K$ to its
+floor. The control confirms the cause: when the deshadow step outputs gray, P4 becomes as good as
+P1 (29.8\% vs.\ 31.8\%).
+\item \emph{Deshadow before rectify} (P2, P5, P6): the deshadow step whitens everything outside the
+page, which removes the page border. The contour rectifier found the page on 35 of 36 photos in P1
+but on only 11 in P2, and otherwise fell back to a pure deskew (P2: 43.6\%). This holds for the gray
+control too (P5, P6: 72--76\%).
+\end{itemize}
+Hence: binarize last, and deshadow after rectification. P1 is the only order that satisfies both
+rules and deblurs first.
+
+\textbf{Synthetic combos: the order holds, page detection is the bottleneck.} On the synthetic combo set
+(paper/book, 22 images) the chosen chain gives the same ranking at the extremes: P1 is best (82.2\%
+$\to$ 33.2\%), P3 is worse (41.8\%), and the orders that binarize before deblurring stay at 84--86\%.
+P2 (34.9\%) is close to P1 here, unlike on the real photographs; we did not check why. With the true parameters for every step P1 reaches
+1.6\%. Replacing one step at a time by its estimate shows where the gap comes from: the estimated
+deblur (1.7\%) and deshadow (4.6\%) steps cost almost nothing, but the estimated rectification alone
+gives 40.2\% and fails ($>$20\% CER) on 15 of 22 images, although the same detector found all 54 corner
+sets on the tilt-only synthetic set. Shadow and blur together break the contour detector on synthetic
+pages. The fused detector does better there (13.4\% with only R estimated, in the run with the
+improved chain), the opposite of the real tuning combos; with 4 tuning pages we cannot tell which of
+the two is the better rectifier for combined defects.
+
+The adaptive $K$ does not transfer to synthetic images: on the synthetic blur set it hits its cap
+$K=0.1$ (10.7\% CER; Wiener $K=0.02$: 0.7\%), because $c=300$ was tuned to absorb the PSF model error
+of real photographs, which synthetic blur does not have.
+
+The same bug hunt taught a third lesson. In a first run the deshadow step after rectification saw a
+page that filled the frame, mistook a text column for the page and whitened the rest; the improved
+chain's P1 then scored 29.8\% instead of 25.8\%. Steps that look at the image globally (here:
+``where is the page?'') must check their own assumptions, because a previous step can change them.

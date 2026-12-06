@@ -1,0 +1,38 @@
+\section{Limitations}\label{sec:limits}
+The self-collected set is smaller than planned: 18 pages instead of 30--36, one phone instead of two,
+one lighting condition, and only 7 paper/book pages in the test split, so the page-bootstrap intervals
+are wide and differences of a few points between methods are not resolved. Two of the methods'
+details were developed by looking at all photographs: the border checks of the fused page detector
+were designed on detection overlays of every perspective and combo photo (no text or OCR was used,
+but test images were seen). The planned public data (SmartDoc-QA) was not obtained, and the optional
+learned reference lines were not run, as the plan's scope cuts allow. Receipts are made worse by every binarizing
+shadow method, and table CER is sensitive to Tesseract's page segmentation. A+ was adopted after the
+chain experiments, so the three-defect chain still uses the primary background division. The chain was chosen on only 4
+tuning pages with 8 combo photographs. On synthetic combos the contour rectifier fails on 15 of 22 images once shadow and blur are added,
+while the fused detector does better, so the choice of rectifier for combined defects is not settled. All conclusions are for one recognizer
+with a fixed configuration; a second recognizer was not tried.
+
+\section{Conclusion}
+On phone photographs of printed pages, classical restoration recovers most of what the three defects
+cost the OCR, but the three corrections are not equally reliable and not freely composable.
+Perspective rectification is the most dependable step (paper/book test CER 22.5\% $\to$ 5.2\%); our
+fused detector, which accepts a page quadrilateral only where each side is a real paper border, kept
+the better of contour and Hough detection on every photo and helped tables most. Shadow removal by any
+smooth illumination estimate brings text pages to about 1\% CER. On tables, what matters is keeping
+the background out of the estimate: filling the area outside the page with paper tone before the
+division (A+) brought every table photo below 6\% CER, while whitening it afterwards left 4 of 9 tables
+read in the wrong order. Motion deblurring helps least
+(43.2\% $\to$ 32.7\%), limited by real camera shake that is not a straight line; setting the Wiener
+regularizer from the measured noise level was the only change that gave an interval excluding zero.
+When all three defects occur together the order matters more than the choice of method: the order
+derived from the imaging model, deblur $\to$ rectify $\to$ deshadow, lowers the CER of the combined
+paper and book photographs from 60.3\% to 14.0\%, while every order that binarizes before deblurring is
+no better than doing nothing. Two concrete rules explain this: binarize last, because a binary image
+breaks the blur and noise model a deconvolution relies on; and deshadow after rectification, because
+masking the background erases the page border the rectifier needs. A last lesson concerns the
+improvements themselves: the methods that won on single defects lost in the chain (25.8\% instead of
+14.0\%), so a chain has to be chosen as a chain, on tuning photographs with all defects present.
+
+\section{Contribution Statement}
+This was an individual project: Yunxuan Li carried out 100\% of the work (data collection, method
+implementation, experiments and writing).

@@ -1,0 +1,20 @@
+\section{Introduction and Motivation}
+Phone capture has replaced the scanner for many everyday documents, but optical character recognition
+(OCR) sits downstream of optics and geometry. Three defects dominate casual captures. A camera that moves
+during the exposure averages neighbouring strokes (motion blur, $g=h*f+n$ with a point-spread function
+$h$); a hand or an object between the lamp and the page multiplies the page by a dark illumination
+field (shadow, $I=L\cdot R$); and a page photographed at an angle is mapped to the image by a
+homography (perspective, $\mathbf{x}'\sim H\mathbf{x}$), which shrinks the far text and bends the
+text lines that the recognizer's layout analysis expects to be horizontal. The three defects often
+occur together.
+
+We ask four questions: (1) how much each defect raises the OCR error of a fixed recognizer relative to
+a clean photograph of the same page; (2) which of two classical restoration methods works better for
+each defect; (3) whether a modification aimed at our own captures improves on the unmodified method;
+and (4) in which order the three corrections should be applied when all defects are present. We
+answer them on 216 photographs of 18 printed pages and on synthetic degradations of the same pages with
+known parameters, always measuring the end result by the character error rate of a fixed Tesseract
+configuration. Our contributions are an evaluation protocol in which every parameter is chosen on
+tuning pages only, three classical pipelines with one capture-aware improvement each, and an
+order ablation that separates the error each step introduces by swapping estimated steps for oracle
+ones.
