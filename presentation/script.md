@@ -1,6 +1,6 @@
 # Final presentation script: 8 minutes, 3 speakers
 
-Team PhoneOCR: Yunxuan Li (YL), Xiaoci Cao (XC), David Chhuon-Chan (DC)
+Team: Yunxuan Li (YL), Xiaoci Cao (XC), David Chhuon-Chan (DC)
 
 The script is about 1,000 words. At a calm 125 to 130 words per minute that is 7:45 to 8:00,
 including the hand-overs. Each speaker passes to the next by name, so the hand-overs take no extra
@@ -24,8 +24,8 @@ Talk time per speaker: YL 2:55, XC 2:35, DC 2:25.
 
 ## 1. Title (YL, 0:20)
 
-Hi everyone, we are Team PhoneOCR: I'm Yunxuan Li, with Xiaoci Cao and David Chhuon-Chan. Our
-project is OCR preprocessing for phone-captured documents. We ask how much motion blur, shadows and
+Hi everyone, I'm Yunxuan Li, and together with Xiaoci Cao and David Chhuon-Chan we worked on
+OCR preprocessing for phone-captured documents. We ask how much motion blur, shadows and
 perspective hurt text recognition, and how much classical image processing can win back.
 
 ## 2. Objective, artifacts and metrics (YL, 0:50)
