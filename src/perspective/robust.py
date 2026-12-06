@@ -1,7 +1,8 @@
 """Perspective rectification, improved version for the own-capture photos: candidate fusion + checks.
 
-The contour method fails when a hard shadow splits the page (it keeps the lit half); Hough + RANSAC
-fails when a cloth fold above the page forms a long straight edge (it overshoots). Both kinds of
+Hough + RANSAC fails when a hard shadow edge forms a long straight line (it keeps only the lit part
+or finds no page) and when a cloth fold above the page forms one (it overshoots); the contour method
+needs the whole outline against a darker background. Both kinds of
 mistake are visible locally along the wrong side. At every point of a real border there is either an
 edge, or paper just inside and darker background just outside (a hand or shadow can hide the edge but
 not the step). Along an overshooting side there is cloth on both sides and no edge.
