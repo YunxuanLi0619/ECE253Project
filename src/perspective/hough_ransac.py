@@ -16,7 +16,7 @@ import numpy as np
 
 from .contour_homography import WORK_SIDE, Rectified, _on_frame, order_corners, warp
 
-RNG = np.random.default_rng(253)
+SEED = 253  # each line fit starts from this seed, so a result does not depend on what ran before it
 
 
 def _edges(gray: np.ndarray) -> tuple[np.ndarray, float]:
@@ -37,10 +37,11 @@ def _line_through(p: np.ndarray, q: np.ndarray) -> np.ndarray:
 
 def ransac_line(pts: np.ndarray, iters: int = 200, tol: float = 2.0) -> tuple[np.ndarray, int]:
     """Best line through 2-point samples (most inliers within tol px), refined by least squares."""
+    rng = np.random.default_rng(SEED)
     best, best_n = None, -1
     n = len(pts)
     for _ in range(iters):
-        i, j = RNG.choice(n, 2, replace=False)
+        i, j = rng.choice(n, 2, replace=False)
         if np.allclose(pts[i], pts[j]):
             continue
         l = _line_through(pts[i], pts[j])

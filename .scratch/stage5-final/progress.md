@@ -29,3 +29,13 @@ All experiments, report and slides are done. Nothing committed (commit only if a
 - Report (methods, Table 1, shadow discussion, abstract, conclusion) and slides (shadow, models, takeaways, limits) updated.
 - Chain/order ablation still uses primary background division (A+ not run in the chain; stated in report).
 - Contribution statement still says individual — must be fixed (teammates on shadow and perspective branches).
+
+## Update 2026-12-05 night: teammate perspective + seeded RANSAC
+- Teammate perspective Method A (origin/perspective) under our protocol (results/stage5/compare/persp_teammate):
+  test P+B 5.6, T+R 50.6 — same as our contour (5.5 / 48.2). Fused stays primary (5.2).
+- Bug: hough_ransac used one module-level RNG, so results depended on worker scheduling. Now seeded per
+  line fit (SEED=253). Reran everything with persp_hough/persp_robust (scripts/stage5_queue3.sh);
+  old runs kept as *_unseeded. Changes: fused T+R 40.7 -> 46.1 (vs contour not resolved, -2.1
+  [-10.6,+6.0]); Hough 7.3 -> 7.7; improved chain P1 25.8 -> 26.0; gray control P4 29.8 -> 29.7.
+  Chosen chain, order headline (14.0) and Hough vote threshold (80) unchanged.
+- Branch origin/shadow (includes perspective) merged into local branch integrate-final.

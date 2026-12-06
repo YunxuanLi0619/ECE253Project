@@ -16,8 +16,8 @@ with a fixed configuration; a second recognizer was not tried.
 On phone photographs of printed pages, classical restoration recovers most of what the three defects
 cost the OCR, but the three corrections are not equally reliable and not freely composable.
 Perspective rectification is the most dependable step (paper/book test CER 22.5\% $\to$ 5.2\%); our
-fused detector, which accepts a page quadrilateral only where each side is a real paper border, kept
-the better of contour and Hough detection on every photo and helped tables most. Shadow removal by any
+fused detector, which accepts a page quadrilateral only where each side is a real paper border, matched
+the better of contour and Hough detection on text pages; on tables its advantage is not resolved. Shadow removal by any
 smooth illumination estimate brings text pages to about 1\% CER. On tables, what matters is keeping
 the background out of the estimate: filling the area outside the page with paper tone before the
 division (A+) brought every table photo below 6\% CER, while whitening it afterwards left 4 of 9 tables
@@ -30,7 +30,7 @@ paper and book photographs from 60.3\% to 14.0\%, while every order that binariz
 no better than doing nothing. Two concrete rules explain this: binarize last, because a binary image
 breaks the blur and noise model a deconvolution relies on; and deshadow after rectification, because
 masking the background erases the page border the rectifier needs. A last lesson concerns the
-improvements themselves: the methods that won on single defects lost in the chain (25.8\% instead of
+improvements themselves: the methods that won on single defects lost in the chain (26.0\% instead of
 14.0\%), so a chain has to be chosen as a chain, on tuning photographs with all defects present.
 
 \section{Contribution Statement}

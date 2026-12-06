@@ -46,8 +46,8 @@ Method & P+B & change [95\% CI] & T+R\\
 \multicolumn{4}{l}{\emph{Perspective} (54 photos)}\\
 none & 22.5 & & 79.5\\
 contour + homography & 5.5 & $-17.0$ [$-18.9$, $-15.1$] & 48.2\\
-Hough + RANSAC & 7.3 & $-15.2$ [$-19.5$, $-8.7$] & 55.4\\
-\textbf{fused + border checks} & \textbf{5.2} & $-17.2$ [$-19.6$, $-15.1$] & \textbf{40.7}\\
+Hough + RANSAC & 7.7 & $-14.8$ [$-19.3$, $-7.9$] & 54.0\\
+\textbf{fused + border checks} & \textbf{5.2} & $-17.2$ [$-19.6$, $-15.2$] & \textbf{46.1}\\
 \hline
 \multicolumn{4}{l}{\emph{Shadow} (54 photos)}\\
 none & 24.7 & & 32.4\\
@@ -69,12 +69,16 @@ Richardson--Lucy, 40 it. & 34.5 & $-8.7$ [$-18.7$, $+4.4$] & 73.4\\
 \end{table}
 
 \textbf{Perspective.} Rectification is the most reliable step: all 7 paper/book test pages improve
-with every method, and CER falls from 22.5\% to about 5\% (WER 25.8\% $\to$ 8.6\%). The contour method
+with every method, and CER falls from 22.5\% to about 5\% (WER 25.8\% $\to$ 8.5\% with the fused detector). The contour method
 found a quadrilateral on all 54 photos and Hough + RANSAC on 52, but Hough's errors are worse: a long
 cloth fold above the page becomes the top border and the warped page is compressed into the lower part
 of the output. The fused detector chose a contour candidate on 29 and a Hough candidate on 25 photos;
-it matches the better single method on text pages and is clearly better on tables and receipts
-(40.7\% vs.\ 48.2\%), where every wrongly placed border cuts off columns. Rectification also helps tables
+it matches the better single method on text pages and has the lowest table and receipt CER
+(46.1\% vs.\ 48.2\% for contour), but that difference is not resolved ($-2.1$ points [$-10.6$, $+6.0$],
+3 of 5 pages better): a wrongly placed border cuts off columns, and either detector does that on some
+table photo. A teammate's independent contour implementation (Method A, branch \texttt{perspective})
+gives 5.6\% on paper/book and 50.6\% on tables and receipts under the same protocol, the same as our
+contour method. Rectification also helps tables
 for a second reason: tilted rows are what makes Tesseract's layout analysis split a table into columns.
 
 \textbf{Shadow.} Every illumination estimate followed by division reduces paper/book CER from 24.7\% to
