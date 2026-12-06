@@ -8,8 +8,8 @@
 \hline
 Method & Pros & Cons\\
 \hline
-Contour + homography & exact corners, all 54 photos found & fails when a hard shadow splits the page\\
-Hough + RANSAC & finds hidden corners & long straight clutter (cloth fold) wins\\
+Contour + homography & exact corners, all 54 photos found & needs the whole outline against a darker background\\
+Hough + RANSAC & finds hidden corners & a hard shadow edge or straight clutter (cloth fold) wins\\
 Fused + border checks & best of both on text pages & hand-designed checks; tables not resolved\\
 \hline
 Bg.\ division + Sauvola & simple, $\approx$1\% on text & desk edge leaks into $L$ (tables)\\
@@ -81,9 +81,9 @@ the rules hold beyond Tesseract.
 \textbf{Yunxuan Li (33.3\%)}: OCR evaluation pipeline and statistics, motion deblurring (cepstral PSF,
 Wiener, Richardson--Lucy, noise-adaptive $K$), perspective comparison and fused detector, synthetic
 set, combined-defect chain and order ablation, report and slides.
-\textbf{Xiaoci Cao (33.3\%)}: data capture and shadow removal (background division + Sauvola, the
+\textbf{Xiaoci Cao (33.3\%)}: shadow removal (background division + Sauvola, the
 adopted page-only version A+, homomorphic comparison and the text-height ablation).
-\textbf{David Chhuon-Chan (33.3\%)}: perspective rectification (Method A: contour + homography),
+\textbf{David Chhuon-Chan (33.3\%)}: data capture (all 216 photographs), perspective rectification (Method A: contour + homography),
 synthetic tilt generator, per-condition data loading and the reviewed two-column ground truth.
 All members reviewed the experimental comparisons and the final report.
 

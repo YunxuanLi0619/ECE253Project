@@ -23,8 +23,9 @@ refitted by RANSAC on the edge pixels within 6\,px. Every pair of horizontal and
 among the six strongest forms a quadrilateral (corners are line intersections, so a hidden corner is
 still found), scored by the fraction of its perimeter lying on edges and by its area.
 \textbf{Improved (candidate fusion with border checks).} The two methods fail differently: a hard shadow
-splits the Otsu mask so the contour method keeps only the lit half, while a cloth fold above the page
-gives Hough a long straight line and the quadrilateral overshoots. Both mistakes are visible locally
+edge is itself a long straight line, so Hough + RANSAC keeps only the lit part of the page or finds no
+page at all (7 of 54 shadow photographs; the contour method finds all 54), and a cloth fold above the page
+gives Hough a long straight line so the quadrilateral overshoots. Both mistakes are visible locally
 along the wrong side. At each of 120 points along a side we require border evidence (an edge, or the
 strip 6\,px inside at least 8 gray levels brighter than the strip outside) \emph{and} paper just
 inside (at least 35\% of the page's bright level). A side's support is the smaller of its overall

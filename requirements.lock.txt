@@ -1,4 +1,3 @@
--e /Users/yunxuanli/Desktop/ECE 253Project
 click==8.5.0
 contourpy==1.4.0
 cycler==0.12.1
