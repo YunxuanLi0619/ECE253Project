@@ -64,7 +64,7 @@ every stroke.}
 \begin{table}[t]
 \caption{Order ablation on the real combo photographs: page-macro CER (\%) over the 11 paper and book
 pages (22 photos) for the chosen chain, the chain of improved methods, and a control whose deshadow
-step outputs gray instead of binary. Last row: chosen chain on the 7 table and receipt pages.}
+step outputs gray instead of binary, and the chosen chain with the adopted shadow method A+ as S. Last row: chosen chain on the 7 table and receipt pages.}
 \label{tab:order}
 \centering\footnotesize
 \setlength{\tabcolsep}{2.5pt}
@@ -75,6 +75,7 @@ Chain & P0 & P1 & P2 & P3 & P4 & P5 & P6\\
 chosen (Wiener, contour, bg.\ div.) & 60.3 & \textbf{14.0} & 43.6 & 20.4 & 58.6 & 62.0 & 55.0\\
 improved (adapt., fused, MSR) & 60.3 & \textbf{26.0} & 45.3 & 28.5 & 98.0 & 97.3 & 95.8\\
 control: MSR gray output & 60.3 & 31.8 & 49.4 & 30.3 & \textbf{29.7} & 76.1 & 72.0\\
+chosen, S = A+ & 60.3 & \textbf{13.1} & 23.7 & 22.8 & 58.0 & 60.1 & 58.4\\
 \hline
 chosen, table+receipt & 78.5 & \textbf{53.8} & 57.9 & 65.1 & 61.0 & 57.8 & 57.8\\
 \hline
@@ -107,6 +108,16 @@ control too (P5, P6: 72--76\%).
 \end{itemize}
 Hence: binarize last, and deshadow after rectification. P1 is the only order that satisfies both
 rules and deblurs first.
+
+\textbf{With the adopted shadow method.} Replacing the deshadow step by A+ (Section~\ref{sec:results})
+leaves the ranking unchanged: P1 is best with 13.1\% (test pages 12.9\%), not resolved from the
+chosen chain ($-0.8$ points [$-3.4$, $+0.7$], 4 of 11 pages better; on the tuning pages A+ is slightly
+worse, 13.6\% vs.\ 13.1\%, so by our protocol the chain is unchanged). The binarize-first orders stay
+at 58--60\%. P2 improves most (43.6\% $\to$ 23.7\%) although A+ removes the page border even more
+thoroughly (the rectifier found the page on only 3 of 36 photos): the output of A+ outside the page is
+uniform paper tone instead of white speckle, so the tilted page is read better without rectification.
+On tables and receipts A+ does not help in the chain (55.8\% vs.\ 53.8\%): there the remaining error
+comes from blur, which A+ does not address.
 
 \textbf{Synthetic combos: the order holds, page detection is the bottleneck.} On the synthetic combo set
 (paper/book, 22 images) the chosen chain gives the same ranking at the extremes: P1 is best (82.2\%

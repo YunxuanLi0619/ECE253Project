@@ -57,6 +57,14 @@ def _shadow(g, **kw):
     return remove_shadow(g, **kw), {}
 
 
+@step("shadow_aplus")
+def _shadow_aplus(g, mask_page=True, **kw):
+    """Teammate's A+ (branch shadow): division + Sauvola on the detected page only; outside the page
+    is filled with paper tone before dividing. mask_page=False is plain A (page already cropped)."""
+    from shadow.methods import division_sauvola_page
+    return division_sauvola_page(g, mask_page=mask_page, **kw), {}
+
+
 @step("shadow_adaptive")
 def _shadow_adaptive(g, **kw):
     from shadow.background_division import remove_shadow_adaptive

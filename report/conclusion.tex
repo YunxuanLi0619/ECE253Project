@@ -1,18 +1,53 @@
-\section{Limitations}\label{sec:limits}
+\section{Discussion}\label{sec:discussion}
+\begin{table}[t]
+\caption{Pros and cons of the compared methods, as observed on our photographs.}
+\label{tab:proscons}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.27\columnwidth}>{\raggedright\arraybackslash}p{0.33\columnwidth}>{\raggedright\arraybackslash}p{0.33\columnwidth}}
+\hline
+Method & Pros & Cons\\
+\hline
+Contour + homography & exact corners, all 54 photos found & fails when a hard shadow splits the page\\
+Hough + RANSAC & finds hidden corners & long straight clutter (cloth fold) wins\\
+Fused + border checks & best of both on text pages & hand-designed checks; tables not resolved\\
+\hline
+Bg.\ division + Sauvola & simple, $\approx$1\% on text & desk edge leaks into $L$ (tables)\\
+Homomorphic / Retinex & no kernel size to tune & log domain amplifies dark noise\\
+Page-only division (A+) & best everywhere; tables 2\% & needs the page outline\\
+\hline
+Wiener & one linear filter, fast & needs a good PSF; $K$ fixed\\
+Richardson--Lucy & non-negative, best on tables & slow; ringing with more iterations\\
+Noise-adaptive $K$ & only interval excluding 0 & does not transfer to synthetic blur\\
+\hline
+\end{tabular}
+\end{table}
+\textbf{Interpretation.} The three corrections differ in how well their models fit real photographs.
+A flat page under a pinhole camera \emph{is} a homography, so rectification succeeds whenever the
+corners are found, and the remaining errors are detection errors. A shadow \emph{is} a smooth
+multiplicative field, so any smooth estimate of it works on text pages; the methods differ only in
+what else leaks into the estimate (the desk, the page edge), which is why page handling matters more
+than the choice of filter. Real camera shake is \emph{not} a straight line, so deconvolution with a
+linear PSF helps least and least reliably; the synthetic set, where the model is exact, shows that
+the estimators themselves are right (Section~\ref{sec:order}). In the chain,
+each step changes the assumptions of the next: a binary image no longer follows $g=h*f+n$, and a
+whitened background no longer has a page border. Pros and cons of each method are summarized in
+Table~\ref{tab:proscons}.
+
+\textbf{Limitations.}\label{sec:limits}
 The self-collected set is smaller than planned: 18 pages instead of 30--36, one phone instead of two,
 one lighting condition, and only 7 paper/book pages in the test split, so the page-bootstrap intervals
-are wide and differences of a few points between methods are not resolved. Two of the methods'
-details were developed by looking at all photographs: the border checks of the fused page detector
-were designed on detection overlays of every perspective and combo photo (no text or OCR was used,
-but test images were seen). The planned public data (SmartDoc-QA) was not obtained, and the optional
-learned reference lines were not run, as the plan's scope cuts allow. Receipts are made worse by every binarizing
-shadow method, and table CER is sensitive to Tesseract's page segmentation. A+ was adopted after the
-chain experiments, so the three-defect chain still uses the primary background division. The chain was chosen on only 4
-tuning pages with 8 combo photographs. On synthetic combos the contour rectifier fails on 15 of 22 images once shadow and blur are added,
-while the fused detector does better, so the choice of rectifier for combined defects is not settled. All conclusions are for one recognizer
-with a fixed configuration; a second recognizer was not tried.
+are wide and differences of a few points between methods are not resolved. The border checks of the
+fused page detector were designed on detection overlays of every perspective and combo photo (no text
+or OCR was used, but test images were seen). The planned public data (SmartDoc-QA) was not obtained,
+and the optional learned reference lines were not run, as the plan's scope cuts allow. Receipts are
+made worse by every binarizing shadow method, and table CER is sensitive to Tesseract's page
+segmentation. The chain was chosen on only 4 tuning pages with 8 combo photographs. On synthetic
+combos the contour rectifier fails on 15 of 22 images once shadow and blur are added, while the fused
+detector does better, so the choice of rectifier for combined defects is not settled. All conclusions
+are for one recognizer with a fixed configuration.
 
-\section{Conclusion}
+\section{Summary and Future Work}
 On phone photographs of printed pages, classical restoration recovers most of what the three defects
 cost the OCR, but the three corrections are not equally reliable and not freely composable.
 Perspective rectification is the most dependable step (paper/book test CER 22.5\% $\to$ 5.2\%); our
@@ -26,13 +61,33 @@ read in the wrong order. Motion deblurring helps least
 regularizer from the measured noise level was the only change that gave an interval excluding zero.
 When all three defects occur together the order matters more than the choice of method: the order
 derived from the imaging model, deblur $\to$ rectify $\to$ deshadow, lowers the CER of the combined
-paper and book photographs from 60.3\% to 14.0\%, while every order that binarizes before deblurring is
+paper and book photographs from 60.3\% to 14.0\% (13.1\% with A+), while every order that binarizes before deblurring is
 no better than doing nothing. Two concrete rules explain this: binarize last, because a binary image
 breaks the blur and noise model a deconvolution relies on; and deshadow after rectification, because
 masking the background erases the page border the rectifier needs. A last lesson concerns the
 improvements themselves: the methods that won on single defects lost in the chain (26.0\% instead of
 14.0\%), so a chain has to be chosen as a chain, on tuning photographs with all defects present.
 
-\section{Contribution Statement}
-This was an individual project: Yunxuan Li carried out 100\% of the work (data collection, method
-implementation, experiments and writing).
+\textbf{Future work.} (1) \emph{Non-linear blur}: estimate a general PSF from the phone's gyroscope or
+by blind kernel estimation, since the linear PSF is the weakest model here. (2) \emph{Information
+passing between steps}: the rectifier could hand its page outline to the deshadow step, removing the
+order constraint that deshadowing must follow rectification. (3) \emph{Learned references}: run a
+document deblurring or unwarping network (e.g.\ \cite{hradis,dewarpnet}) on the same protocol to
+measure how far the classical pipeline is from a learned one. (4) \emph{More data}: more pages, a
+second phone and daylight captures to narrow the intervals, and a second recognizer to test whether
+the rules hold beyond Tesseract.
+
+\section{Team Member Contribution}
+\textbf{Yunxuan Li (34\%)}: OCR evaluation pipeline and statistics, motion deblurring (cepstral PSF,
+Wiener, Richardson--Lucy, noise-adaptive $K$), perspective comparison and fused detector, synthetic
+set, combined-defect chain and order ablation, report and slides.
+\textbf{Xiaoci Cao (33\%)}: data capture and shadow removal (background division + Sauvola, the
+adopted page-only version A+, homomorphic comparison and the text-height ablation).
+\textbf{David Chhuon-Chan (33\%)}: perspective rectification (Method A: contour + homography),
+synthetic tilt generator, per-condition data loading and the reviewed two-column ground truth.
+All members reviewed the experimental comparisons and the final report.
+
+\section{GitHub Repository}
+Code, scripts for every experiment, the dataset (photographs, PDF and reviewed ground truth, as a
+release archive) and a README with reproduction steps:
+\url{https://github.com/YunxuanLi0619/ECE253Project}.

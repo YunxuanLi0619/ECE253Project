@@ -11,7 +11,7 @@ keeps the background out of the illumination estimate; and cepstrum-estimated Wi
 noise-adaptive Wiener regularizer. On the test pages, rectification lowers paper and book CER from
 22.5\% to 5.2\%, shadow removal from 24.7\% to 0.9\% (tables from 40\% to 2\%), and deblurring from 43.2\% to 32.7\%. With all
 three defects present, the order derived from the imaging model (deblur, rectify, deshadow) lowers CER
-from 60.3\% to 14.0\%, whereas every order that binarizes before deblurring is no better than no
+from 60.3\% to 14.0\% (13.1\% with the page-only shadow method), whereas every order that binarizes before deblurring is no better than no
 processing; we trace both effects to specific interactions between the steps, and show that the
 best chain is not the chain of the best single-defect methods.
 \end{abstract}

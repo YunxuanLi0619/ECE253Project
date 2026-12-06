@@ -1,4 +1,12 @@
-\section{Data and Evaluation Protocol}
+\section{Artifacts and Data Collection}
+\textbf{Artifacts.} We study the three defects of Section~1 as they occur in hand-held night-time
+captures under a desk lamp. \emph{Motion blur} comes from a hand moving during a slow exposure; it is
+mostly a short linear smear (3--15\,px at full resolution), sometimes a two-exposure ghost.
+\emph{Shadows} are cast by a hand or an object; hard shadows have a sharp edge that crosses text lines,
+soft shadows darken a whole region. \emph{Perspective} comes from photographing a page lying on a desk
+at about 15$^\circ$, 30$^\circ$ and 45$^\circ$ from the normal. Each one degrades the OCR in a different
+way: blur destroys stroke detail, shadow destroys the global threshold, perspective destroys the
+layout analysis (Section~1).
 \textbf{Self-collected set.} 18 printed English pages from one PDF with a text layer: 6 paper pages (3
 two-column), 5 book pages, 4 tables and 3 receipts. Each page was photographed 12 times with an
 iPhone at night under a desk lamp: 1 clean, 3 motion blur (three severities, manual shutter), 3 shadow
@@ -30,3 +38,18 @@ first and then pages (macro mean), and the 95\% interval of a method's change ag
 resamples pages (paired bootstrap). Tables and receipts are reported separately: even their clean
 photographs have 49\% and 21\% CER because Tesseract's layout analysis reads table columns one after
 another and drops the price column of receipts, which is OCR behaviour, not image quality.
+
+\textbf{Effect of the artifacts (baseline).}
+Without preprocessing, the clean photographs of paper and book pages reach 1.3\% and 0.4\% CER. Each
+defect raises this clearly (Fig.~\ref{fig:baseline}): over the 11 paper and book pages, blur gives
+42.4\%, shadow 22.6\%, perspective 19.7\% and the three combined 60.3\% CER, and 32 or 33 of the 33
+shots per defect are worse than their page's clean shot. The pilot rule (at least 5 points and two
+thirds of the shots above clean) failed only for shadow on the pilot pages, because the pilot book page's
+shadow was light (median $+0.9$ points); the full set passes.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{fig/baseline.png}
+\caption{Baseline CER (mean over pages) by capture condition and document type, no preprocessing.}
+\label{fig:baseline}
+\end{figure}
+

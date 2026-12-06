@@ -39,3 +39,10 @@ All experiments, report and slides are done. Nothing committed (commit only if a
   [-10.6,+6.0]); Hough 7.3 -> 7.7; improved chain P1 25.8 -> 26.0; gray control P4 29.8 -> 29.7.
   Chosen chain, order headline (14.0) and Hough vote threshold (80) unchanged.
 - Branch origin/shadow (includes perspective) merged into local branch integrate-final.
+
+## Update 2026-12-05 late night: final deliverables
+- Order ablation with A+ as S (results/stage5/order/aplus, scripts/stage5_order_aplus.sh): P1 13.1
+  (test 12.9), vs chosen chain -0.8 [-3.4,+0.7]; tuning 13.6 vs 13.1, so chain unchanged. P2 23.7.
+- Report restructured to handout #7 sections (11 pages), three authors, contribution 34/33/33, GitHub link.
+- Slides: 9-slide 8-minute deck (artifact v15); presentation/ has PPTX (image slides + speaker notes),
+  PDF and script.md. README + dataset/ (metadata, PDF, GT); photos as release dataset-v1 images.zip.

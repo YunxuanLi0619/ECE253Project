@@ -1,0 +1,125 @@
+Relativity: The Special and General Theory
+
+have a body of reference for the measurement of a distance,
+with respect to which body the distance can be measured up.
+It is the simplest plan to use the train itself as reference-body
+(co-ordinate system). An observer in the train measures the
+interval by marking off his measuring-rod in a straight line
+(e.g. along the floor of the carriage) as many times as is
+necessary to take him from the one marked point to the other.
+Then the number which tells us how often the rod has to be
+laid down is the required distance.
+A priori it is by no means certain that this last measurement
+will supply us with the same result as the first. Thus the
+length of the train as measured from the embankment may
+be different from that obtained by measuring in the train
+itself. This circumstance leads us to a second objection which
+must be raised against the apparently obvious consideration
+of Section 6. Namely, if the man in the carriage covers the
+distance w in a unit of time—measured from the train,—then
+this distance—as measured from the embankment—is not
+necessarily also equal to w.
+) e.g. the middle of the first and of the hundredth carriage.
+the Lorentz Transformation
+The results of the last three sections show that the apparent
+incompatibility of the law of propagation of light with the
+principle of relativity (Section 7) has been derived by means of
+a consideration which borrowed two unjustifiable hypotheses
+from classical mechanics; these are as follows:
+(1) The time-interval (time) between two events is independent of the condition of motion of the body of reference.
+(2) The space-interval (distance) between two points of a
+rigid body is independent of the condition of motion of the
+body of reference.
+If we drop these hypotheses, then the dilemma of Section 7
+disappears, because the theorem of the addition of velocities
+derived in Section 6 becomes invalid. The possibility presents
+itself that the law of the propagation of light in vacuo may be
+compatible with the principle of relativity, and the question
+arises: How have we to modify the considerations of Section 6
+in order to remove the apparent disagreement between these
+two fundamental results of experience? This question leads
+to a general one. In the discussion of Section 6 we have to do
+with places and times relative both to the train and to the
+embankment. How are we to find the place and time of an
+event in relation to the train, when we know the place and
+time of the event with respect to the railway embankment
+? Is there a thinkable answer to this question of such a
+nature that the law of transmission of light in vacuo does not
+contradict the principle of relativity ? In other words : Can we
+conceive of a relation between place and time of the individual
+events relative to both reference-bodies, such that every ray
+of light possesses the velocity of transmission c relative to the
+embankment and relative to the train ? This question leads
+to a quite definite positive answer, and to a perfectly definite
+transformation law for the space-time magnitudes of an event
+when changing over from one body of reference to another.
+Obviously our problem can be exactly formulated in the
+following manner. What are the values x1, y1, z1, t1, of an
+event with respect to K1, when the magnitudes x, y, z, t, of the
+same event with respect to K are given ? The relations must
+be so chosen that the law of the transmission of light in vacuo
+is satisfied for one and the same ray of light (and of course
+for every ray) with respect to K and K1. For the relative
+
+6
+
+6
+
+orientation in space of the co-ordinate systems indicated in
+the diagram ([7]Fig. 2), this problem is solved by means of
+the equations :
+This system of equations is known as the “ Lorentz transformation.” *
+If in place of the law of transmission of light we had taken
+as our basis the tacit assumptions of the older mechanics as
+to the absolute character of times and lengths, then instead
+of the above we should have obtained the following equations:
+This system of equations is often termed the “ Galilei transformation.” The Galilei transformation can be obtained from
+the Lorentz transformation by substituting an infinitely large
+value for the velocity of light c in the latter transformation.
+Aided by the following illustration, we can readily see that,
+in accordance with the Lorentz transformation, the law of
+the transmission of light in vacuo is satisfied both for the
+reference-body K and for the reference-body K1. A lightsignal is sent along the positive x-axis, and this light-stimulus
+advances in accordance with the equation
+immediately follows. If referred to the system K1, the
+propagation of light takes place according to this equation.
+We thus see that the velocity of transmission relative to the
+reference-body K1 is also equal to c. The same result is
+obtained for rays of light advancing in any other direction
+whatsoever. Of cause this is not surprising, since the equations
+of the Lorentz transformation were derived conformably to
+this point of view.
+) A simple derivation of the Lorentz transformation is given
+in Appendix I.
+the Behaviour of Measuring-Rods And Clocks In Motion
+But the metre-rod is moving with the velocity v relative to
+K. It therefore follows that the length of a rigid metre-rod
+moving in the direction of its length with a velocity v is eq.
+06 of a metre.
+and for stiII greater velocities the square-root becomes
+imaginary. From this we conclude that in the theory of
+relativity the velocity c plays the part of a limiting velocity,
+which can neither be reached nor exceeded by any real body.
+Of course this feature of the velocity c as a limiting velocity
+also clearly follows from the equations of the Lorentz transformation, for these became meaningless if we choose values
+of v greater than c.
+If, on the contrary, we had considered a metre-rod at rest
+in the x-axis with respect to K, then we should have found
+that the length of the rod as judged from K1 would have been
+eq. 06 ;
+this is quite in accordance with the principle of relativity
+which forms the basis of our considerations.
+A Priori it is quite clear that we must be able to learn
+something about the physical behaviour of measuring-rods
+and clocks from the equations of transformation, for the
+magnitudes z, y, x, t, are nothing more nor less than the results
+of measurements obtainable by means of measuring-rods and
+clocks. If we had based our considerations on the Galileian
+transformation we should not have obtained a contraction of
+the rod as a consequence of its motion.
+As judged from K, the clock is moving with the velocity v;
+as judged from this reference-body, the time which elapses
+between two strokes of the clock is not one second, but
+seconds, i.e. a somewhat larger time. As a consequence of
+
+

@@ -1,10 +1,54 @@
-\section{Review of Existing Methods}
+\section{Literature Review}
+For each artifact we review classical and learned (ML) methods, then describe the two methods we
+compare; in all three cases both are classical, and a learned model is reviewed but not run (our
+data has no training set, and the course scope asked for transparent, analyzable pipelines).
+
 \subsection{Motion blur}
-Classical inverse filtering is unstable near zeros of the blur transfer function. Wiener deconvolution limits this amplification by weighting the inverse with a noise-to-signal term. Richardson--Lucy (RL) restoration instead iteratively fits an image under a blur model, with iteration count acting as practical regularization \cite{richardson,lucy}. Both depend on a PSF estimate and may produce ringing or amplified noise. Learned restorers such as NAFNet can model more complex blur \cite{nafnet}, but their performance on phone-captured text depends on the training domain and is outside our primary comparison. We select Wiener and RL because they expose a clear tradeoff between frequency-domain regularization and iterative sharpening.
+\textbf{Classical.} Blur is a convolution, $g=h*f+n$. The inverse filter $G/H$ is unstable near zeros
+of $H$. Wiener deconvolution \cite{wiener} weights the inverse by the noise-to-signal ratio, and
+Richardson--Lucy (RL) \cite{richardson,lucy} maximizes a Poisson likelihood iteratively, the iteration
+count acting as regularization. Both need the point-spread function (PSF). For linear motion, the
+spectrum of $h$ has periodic zeros, which appear as a negative peak in the cepstrum at the blur length
+\cite{cannon}; this gives a blind, closed-form PSF estimate.
+\textbf{ML.} DeblurGAN \cite{deblurgan} trains a conditional GAN on blurred/sharp pairs; NAFNet
+\cite{nafnet} is a simple, strong restoration baseline. For text, Hradi\v{s} \emph{et al.}\
+\cite{hradis} trained CNNs to deblur document crops directly and reported large OCR gains on their
+synthetic and real data. Learned deblurring handles non-linear camera shake, but needs training data
+from the same domain and can hallucinate plausible but wrong glyphs, which an OCR metric punishes.
+\textbf{Selected.} (1) \emph{Wiener}: $\hat F=H^*G/(|H|^2+K)$, a single linear filter whose $K$ trades
+noise amplification against residual blur; it is fast and analyzable. (2) \emph{Richardson--Lucy}:
+$f_{t+1}=f_t\cdot\big(\tilde h*\tfrac{g}{h*f_t}\big)$; it keeps the image non-negative and sharpens
+progressively, at the cost of ringing and noise growth with more iterations. Both use the same
+cepstral PSF, so only the inversion differs.
 
-\subsection{Shadow}
-Global thresholding fails when the same page has several illumination levels. Classical approaches include local binarization, homomorphic high-pass filtering in the log domain, and Retinex-style illumination estimation. Sauvola's method uses local mean and variance to retain text under uneven backgrounds \cite{sauvola}. Deep document-specific systems such as BEDSR-Net estimate background and shadow information jointly \cite{bedsr}; newer color-aware models explicitly address colored paper or printing \cite{zhang}. For a transparent classical comparison, we select background-illumination division followed by Sauvola binarization versus homomorphic filtering. The former estimates illumination spatially; the latter suppresses low spatial frequencies after the logarithm.
+\subsection{Shadow and uneven illumination}
+\textbf{Classical.} A shadow multiplies the reflectance, $I=L\cdot R$. Global thresholding (Otsu
+\cite{otsu}) fails when one page has several illumination levels; Sauvola's local threshold
+\cite{sauvola} adapts to the local mean and variance. Homomorphic filtering \cite{oppenheim} takes the
+logarithm, so $L$ becomes an additive low-frequency term that a high-emphasis filter suppresses;
+Retinex \cite{land} and multi-scale Retinex \cite{jobson} estimate $\log L$ by Gaussian smoothing.
+Document-specific methods estimate the paper background directly, e.g.\ from local paper-colored
+pixels \cite{bako}, and divide it out.
+\textbf{ML.} BEDSR-Net \cite{bedsr} first estimates the background color and an attention map, then
+removes the shadow; later work adds color-aware backgrounds \cite{zhang}, and DocTr \cite{doctr}
+corrects geometry and illumination jointly. These models produce clean color output but are trained
+on specific capture setups.
+\textbf{Selected.} (1) \emph{Background division + Sauvola}: estimate $L$ by a gray-level closing wider
+than any stroke (text is dark, so the closing removes it and keeps the paper level), divide, then
+binarize locally. (2) \emph{Homomorphic filtering}: estimate $\log L$ by a Gaussian low-pass in the log
+domain. The first models the paper directly; the second assumes only that $L$ is smooth.
 
-\subsection{Perspective}
-For a flat sheet, four corners determine a projective mapping. Contour-based corner detection and Hough-line border fitting are complementary classical routes: contours work when the full page boundary is visible, while line intersections can remain useful with partial borders. A homography cannot undo curved paper. Learned document unwarping instead predicts local deformation; piece-wise models report gains on both image and OCR metrics \cite{das}. We compare contour corners plus homography with Hough border lines plus robust intersection fitting, and report corner-detection failure separately from OCR. The public SmartDoc literature documents both single and multiple capture distortions \cite{nayef,burie}.
-
+\subsection{Perspective distortion}
+\textbf{Classical.} A flat page seen at an angle is related to its frontal view by a homography, fixed
+by four point correspondences. The page corners can come from the largest quadrilateral contour of a
+thresholded or edge image, or from border lines found by the Hough transform \cite{duda} and fitted
+robustly with RANSAC \cite{ransac}; line intersections still give a corner that is hidden.
+\textbf{ML.} DocUNet \cite{docunet} regresses a dense unwarping map with a stacked U-Net, DewarpNet
+\cite{dewarpnet} adds 3D shape regression, and DocTr \cite{doctr} uses a transformer; piece-wise
+unwarping \cite{das} reports gains on both image and OCR metrics. These also undo curl, which a
+homography cannot, but they are trained on synthetic warps of specific page styles. The SmartDoc
+benchmarks document both single and multiple capture distortions \cite{nayef,burie}.
+\textbf{Selected.} (1) \emph{Contour corners + homography}: fast and exact when the whole page outline
+is visible against a darker background. (2) \emph{Hough lines + RANSAC}: needs only the four border
+lines, so it survives an occluded corner, but any long straight line (a table edge, a cloth fold) can
+win. We report corner-detection failure separately from OCR.

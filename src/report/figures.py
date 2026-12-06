@@ -72,9 +72,25 @@ def comparison_rows(res, names, split="test", types=("paper", "book")):
     return rows, len(rs)
 
 
+def load_shadow_with_aplus():
+    """Shadow comparison plus the teammate's A+ (scored by shadow/run.py into a CSV) as pipeline "aplus"."""
+    import csv
+    res = load("stage5/compare/shadow/results.json")
+    path = R / "stage5/compare/shadow_teammate/results.csv"
+    if not res or not path.exists():
+        return res
+    with open(path, newline="") as f:
+        aplus = {r["filename"]: float(r["cer"]) for r in csv.DictReader(f) if r["variant"] == "A+"}
+    res["images"] = [r for r in res["images"] if r["filename"] in aplus]
+    for r in res["images"]:
+        r["pipelines"]["aplus"] = {"cer": aplus[r["filename"]]}
+    return res
+
+
 def fig_methods(out, specs):
     """specs: list of (title, results path, {pipeline name: display label}, improved label)."""
-    avail = [(t, load(p), m, imp) for t, p, m, imp in specs if load(p)]
+    avail = [(t, p() if callable(p) else load(p), m, imp) for t, p, m, imp in specs]
+    avail = [a for a in avail if a[1]]
     if not avail:
         return
     fig, axes = plt.subplots(1, len(avail), figsize=(3.3 * len(avail), 2.9), squeeze=False)
@@ -217,8 +233,9 @@ def main():
     fig_methods(args.out, [
         ("Perspective", "stage5/compare/persp/results.json",
          {"contour": "contour+H", "hough": "Hough+RANSAC", "robust": "fused (impr.)"}, "fused (impr.)"),
-        ("Shadow", "stage5/compare/shadow/results.json",
-         {"bgdiv": "bg-div+Sauvola", "homomorphic": "homomorphic", "msr": "MSR", "adaptive": "adaptive (impr.)"}, "adaptive (impr.)"),
+        ("Shadow", load_shadow_with_aplus,
+         {"bgdiv": "bg-div+Sauvola", "homomorphic": "homomorphic", "msr": "MSR", "adaptive": "text-height",
+          "aplus": "page-only A+ (impr.)"}, "page-only A+ (impr.)"),
         ("Blur", "stage5/compare/blur/results.json",
          {"wiener": "Wiener", "rl": "Richardson-Lucy", "adaptive": "adaptive K (impr.)"}, "adaptive K (impr.)"),
     ])

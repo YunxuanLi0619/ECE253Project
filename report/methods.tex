@@ -1,7 +1,13 @@
-\section{Proposed Methods}
-Each defect follows one routine: write the degradation model, implement a primary classical method with
-its core written by us, add a second classical method as comparison, and make one change aimed at our
-own captures (the \emph{improved version}). All parameters were chosen on the six tuning pages only.
+\section{Approach}
+\textbf{Overall approach.} Each artifact has a physical model with an explicit inverse, so we restore
+by estimating the model's parameters from the photograph and inverting it: a PSF and a
+deconvolution for blur, a page quadrilateral and a homography for perspective, an illumination field
+and a division for shadow. This improves the OCR because each inverse removes exactly what breaks the
+recognizer (merged strokes, tilted lines, a split threshold) without inventing content. For each
+artifact we implement a primary classical method with its core written by us, a second classical
+method as comparison, and one change aimed at our own captures (the \emph{improved version}); for
+combined artifacts we chain the three steps and test all six orders (Fig.~\ref{fig:pipeline}). All
+parameters were chosen on the six tuning pages only.
 
 \subsection{Perspective distortion}
 For a flat page the map from page to image is a homography $\mathbf{x}'\sim H\mathbf{x}$.

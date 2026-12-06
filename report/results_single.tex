@@ -1,20 +1,6 @@
-\section{Simulation and Comparison}\label{sec:results}
-\subsection{Baseline}
-Without preprocessing, the clean photographs of paper and book pages reach 1.3\% and 0.4\% CER. Each
-defect raises this clearly (Fig.~\ref{fig:baseline}): over the 11 paper and book pages, blur gives
-42.4\%, shadow 22.6\%, perspective 19.7\% and the three combined 60.3\% CER, and 32 or 33 of the 33
-shots per defect are worse than their page's clean shot. The pilot rule (at least 5 points and two
-thirds of the shots above clean) failed only for shadow on the pilot pages, because the pilot book page's
-shadow was light (median $+0.9$ points); the full set passes.
-
-\begin{figure}[t]
-\centering\includegraphics[width=\columnwidth]{fig/baseline.png}
-\caption{Baseline CER (mean over pages) by capture condition and document type, no preprocessing.}
-\label{fig:baseline}
-\end{figure}
-
+\section{Results and Comparisons}\label{sec:results}
 \subsection{Single defects}
-Table~\ref{tab:single} gives the test-split results with every parameter frozen from the tuning pages
+Table~\ref{tab:single} and Fig.~\ref{fig:methods} give the test-split results with every parameter frozen from the tuning pages
 (Fig.~\ref{fig:sweeps}); Fig.~\ref{fig:qual} shows one test photograph per defect before and after.
 
 \begin{figure*}[t]
@@ -23,6 +9,22 @@ Table~\ref{tab:single} gives the test-split results with every parameter frozen 
 mark the frozen values: Wiener $K=0.02$, Richardson--Lucy 40 iterations, adaptive $c=300$, closing kernel
 71\,px, Sauvola $k=0.2$, kernel $6\times$ text height, Hough vote threshold 80.}
 \label{fig:sweeps}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering\includegraphics[width=.9\textwidth]{fig/methods.png}
+\caption{Single-defect comparison on the test paper and book photographs (mean CER over the 21
+photos per defect): no processing (gray), primary and comparison methods (blue), improved version
+(orange).}
+\label{fig:methods}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering\includegraphics[width=\textwidth]{fig/persp_cases.png}
+\caption{Typical page-detection failures. Left: on a receipt with a hard shadow, Hough + RANSAC keeps
+only the lit half. Right: on a tilted paper page, Hough overshoots to a cloth fold. The fused
+detector (green) accepts only sides that are real paper borders.}
+\label{fig:persp}
 \end{figure*}
 
 \begin{figure}[t]
@@ -72,7 +74,7 @@ Richardson--Lucy, 40 it. & 34.5 & $-8.7$ [$-18.7$, $+4.4$] & 73.4\\
 with every method, and CER falls from 22.5\% to about 5\% (WER 25.8\% $\to$ 8.5\% with the fused detector). The contour method
 found a quadrilateral on all 54 photos and Hough + RANSAC on 52, but Hough's errors are worse: a long
 cloth fold above the page becomes the top border and the warped page is compressed into the lower part
-of the output. The fused detector chose a contour candidate on 29 and a Hough candidate on 25 photos;
+of the output (Fig.~\ref{fig:persp}). The fused detector chose a contour candidate on 29 and a Hough candidate on 25 photos;
 it matches the better single method on text pages and has the lowest table and receipt CER
 (46.1\% vs.\ 48.2\% for contour), but that difference is not resolved ($-2.1$ points [$-10.6$, $+6.0$],
 3 of 5 pages better): a wrongly placed border cuts off columns, and either detector does that on some
@@ -99,7 +101,8 @@ table CER only measures random segmentation flips, was therefore wrong: the flip
 binarizing method (20.5\% $\to$ 28--35\% per photo): their thin monospaced strokes on a mildly shaded
 page break under Sauvola, while Tesseract's own global threshold coped. Gray output (no Sauvola) was
 as good as binary on text pages and worse on tables. The chain experiments below use the primary
-background division; A+ was adopted after them and was not run in the chain.
+background division, chosen on the tuning combos before A+ was adopted; Section~\ref{sec:order} also
+runs the chain with A+.
 
 \textbf{Motion blur.} Deblurring helps less and less reliably than the other two corrections:
 paper/book CER falls from 43.2\% to about 33\%, 6 of 7 pages improve, but only the noise-adaptive
